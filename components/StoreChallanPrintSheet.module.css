@@ -1,0 +1,128 @@
+@page interstore-challan {
+  size: A4 portrait;
+  margin: 9mm;
+}
+
+.document {
+  color: black;
+  background: white;
+  font: 10.5pt/1.3 Verdana, Geneva, sans-serif;
+  text-transform: none;
+}
+
+.preview {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin-inline: auto;
+  padding: 9mm;
+}
+
+.title {
+  margin: 0 0 5pt;
+  padding-top: 1pt;
+  text-align: center;
+  font-size: 12pt;
+  line-height: 16pt;
+  font-weight: 700;
+}
+
+.frame {
+  border: 0.5pt solid black;
+}
+
+.letterhead {
+  padding: 5pt 4pt 2pt;
+  text-align: center;
+  line-height: 14.25pt;
+  border-bottom: 0.5pt solid black;
+}
+
+.companyLine {
+  margin-bottom: 4pt;
+  line-height: 16pt;
+}
+
+.companyLine strong { font-size: 13.5pt; }
+.companyLine span { font-size: 9pt; }
+
+.parties {
+  display: grid;
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  align-items: start;
+  gap: 5pt;
+  min-height: 63pt;
+  padding: 4pt;
+  border-bottom: 0.5pt solid black;
+  overflow-wrap: anywhere;
+}
+
+.reference { text-align: right; }
+.tableInset { padding: 3.5pt; }
+
+.items {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 9.5pt;
+  line-height: 1.35;
+}
+
+.items th, .items td {
+  border: 0.5pt solid black;
+  padding: 2.5pt 3pt;
+  vertical-align: middle;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.items td:nth-child(-n + 5) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.items th {
+  background: white;
+  font-weight: 700;
+}
+
+/* description and narration read left-to-right; the rest stay centred */
+.items td:nth-last-child(-n + 2) { text-align: left; }
+
+/* saved line narration wraps and keeps its line breaks */
+.narration { white-space: pre-wrap; }
+
+.totals {
+  padding: 5pt 4pt;
+  border-top: 0.5pt solid black;
+  font-weight: 700;
+}
+
+.signature {
+  margin-top: 18pt;
+  padding-bottom: 6pt;
+  text-align: right;
+}
+
+@media print {
+  .document {
+    page: interstore-challan;
+    width: 100%;
+    margin: 0;
+  }
+  .preview {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .frame {
+    border: 0.5pt solid black;
+  }
+  .items { break-inside: auto; }
+  .items thead { display: table-header-group; }
+  .items tr, .letterhead, .parties, .totals, .signature { break-inside: avoid; page-break-inside: avoid; }
+  .title, .letterhead, .parties { break-after: avoid; page-break-after: avoid; }
+  .totals, .signature { break-before: avoid; page-break-before: avoid; }
+}

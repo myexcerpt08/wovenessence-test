@@ -1,0 +1,3843 @@
+/* /* Numeric values are entered directly; native spinner buttons add no value here. */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+input[type='number'],
+.no-spinner {
+  -webkit-appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* Prevent mouse wheel from incrementing/decrementing number inputs */
+input[type='number'] {
+  /* When the user scrolls the mouse wheel over a number input, the browser
+     should not change the value. The blur approach used in Field.jsx works,
+     but this provides a CSS-only fallback for inputs not using that component. */
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body,
+input:not([type]),
+input[type='text'],
+input[type='email'],
+input[type='search'],
+input[type='tel'],
+textarea,
+select {
+  text-transform: uppercase;
+}
+
+/* The public pages - marketing and sign-in - are prose, not data entry. */
+.public-page,
+.public-page input:not([type]),
+.public-page input[type='text'],
+.public-page input[type='email'],
+.public-page input[type='search'],
+.public-page input[type='tel'],
+.public-page textarea,
+.public-page select {
+  text-transform: none;
+}
+
+/* ==========================================================================
+   Reusable primitives for the Orbit ERP look. Every page composes these so
+   the markup stays short and the styling stays consistent.
+   ========================================================================== */
+@layer components {
+
+  /* ------------------------------------------------------------- shell --- */
+  /* The rail is one dark card with a rounded outer edge. Padding lives on
+     the shell so every row can be a rounded pill without touching the edge.
+
+     Two widths, w-sidebar and w-sidebarmini, and .sb-collapsed is what tells
+     the inside which one it is. Collapsing animates the width rather than
+     swapping markup, so the icons stay put and only the labels fade out. */
+  .sb-shell {
+    @apply text-sidebar-text;
+    background: linear-gradient(180deg, #0a0e1b 0%, #070a14 55%, #05070f 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: width, transform;
+  }
+
+  .sb-brand {
+    @apply relative flex items-center gap-2 pb-3 pl-5 pr-4 pt-5;
+  }
+  /* No plate behind it - the emblem is already a disc on transparency. */
+  .sb-logo { @apply grid h-8 w-8 shrink-0 place-items-center; }
+  .sb-brand-name {
+    @apply block truncate text-[16px] font-extrabold leading-tight text-white;
+  }
+
+  /* Global menu search - pinned under the brand so it stays put while the
+     nav list scrolls beneath it. */
+  .sb-search {
+    @apply relative mx-3 mb-2 flex items-center rounded-lg border border-white/10 bg-white/5;
+  }
+  .sb-search:focus-within { @apply border-white/25 bg-white/10; }
+  .sb-search-ico { @apply pointer-events-none absolute left-2.5 text-white/40; }
+  .sb-search-input {
+    @apply w-full bg-transparent py-2 pl-8 pr-7 text-[12.5px] text-white placeholder:text-white/35 focus:outline-none;
+  }
+  .sb-search-clear {
+    @apply absolute right-1.5 grid h-5 w-5 place-items-center rounded text-white/45 hover:bg-white/10 hover:text-white;
+  }
+  .sb-search-result { @apply flex-col items-start gap-0.5 py-2; }
+
+  /* Anything that disappears on the mini rail carries this, so one rule
+     fades the lot and nothing has to be unmounted and remounted. */
+  .sb-label {
+    transition: opacity 0.18s ease, transform 0.22s ease;
+  }
+
+  /* Half on the panel, half off it - the usual place for this control. */
+  .sb-collapse {
+    @apply absolute right-0 top-[26px] z-10 grid h-7 w-7 translate-x-1/2
+           place-items-center rounded-full border border-white/10
+           text-sidebar-text;
+    background: #141a2b;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.7);
+    transition: background-color 0.2s ease, color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .sb-collapse:hover {
+    @apply border-transparent text-white;
+    background: linear-gradient(135deg, #22c56b 0%, #0f9d57 100%);
+  }
+  .sb-collapse-ico {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* The pinned foot. A hairline separates it from the scrolling list, so
+     the rail reads as a menu with one fixed action under it rather than as a
+     list whose last row happens to sign you out. */
+  .sb-foot {
+    @apply shrink-0 px-3 pb-3 pt-2;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .sb-item.sb-logout:hover {
+    @apply text-white;
+    background: rgba(211, 55, 47, 0.5);
+  }
+
+  .sb-close {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg
+           text-sidebar-text transition-colors hover:bg-white/10 hover:text-white;
+  }
+
+  .sb-item {
+    @apply flex w-full items-center gap-3 rounded-lg border-0 bg-transparent
+           px-3 py-2.5 text-left text-[13.5px] font-semibold
+           text-sidebar-text cursor-pointer;
+    transition: background-color 0.18s ease, color 0.18s ease,
+      padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sb-item:hover { @apply bg-white/[0.055] text-white; }
+  .sb-item-ico { @apply grid h-6 w-6 shrink-0 place-items-center; }
+  .sb-chev { @apply shrink-0 opacity-50; }
+
+  /* Expanded group header, and a collapsed group that holds the current
+     route - the mini rail has no sub-list to show, so the header carries
+     the highlight instead. */
+  .sb-item-open,
+  .sb-collapsed .sb-item-current { @apply bg-white/[0.055] text-white; }
+  .sb-collapsed .sb-item-current .sb-item-ico {
+    @apply rounded-lg;
+    background: rgba(24, 184, 98, 0.22);
+  }
+
+  /* Current route: the pill runs dark on the left, where it meets the rail,
+     out to green on the right - so it reads as lit from the edge of the
+     panel rather than as a block of colour dropped on top of it. The hairline
+     along the top is the lift; without it the gradient looks flat at the
+     dark end. */
+  .sb-item-active,
+  .sb-item-active:hover {
+    @apply text-white;
+    background: linear-gradient(
+      90deg,
+      #00a77b 0%,
+      #048466 20%,
+      #016a4b 42%,
+      #0a7f41 68%,
+      #3c9b3f 100%
+    );
+    box-shadow: 0 10px 22px -12px rgba(16, 150, 90, 0.9);
+  }
+  .sb-item-active .sb-chev { @apply opacity-80; }
+
+  /* Children hang off a hairline guide, so the nesting reads at a glance. */
+  /* 0fr -> 1fr eases to the list's own height with nothing measured. The
+     clip row needs min-height:0, or a grid row refuses to go below its
+     content and the thing never closes. */
+  .sb-sub-wrap {
+    @apply grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.2s ease;
+    opacity: 0;
+  }
+  .sb-sub-open { grid-template-rows: 1fr; opacity: 1; }
+  .sb-sub-clip { @apply min-h-0 overflow-hidden; }
+
+  .sb-sub {
+    @apply ml-6 mt-0.5 mb-1 flex flex-col gap-0.5 pl-3;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sb-sub-link {
+    @apply rounded-lg px-2.5 py-[7px] text-[12.5px] text-sidebar-muted
+           transition-colors hover:bg-white/[0.05] hover:text-white;
+  }
+  .sb-sub-link-active {
+    @apply font-bold text-white;
+    background: rgba(18, 197, 107, 0.14);
+    box-shadow: inset 2px 0 0 #12c56b;
+  }
+
+  /* ---------------------------------------------------- mini rail --- */
+  /* Desktop only. Below lg the panel is a full width drawer that slides in
+     over the page, so there is no narrow state to shrink into and the
+     labels must stay readable. */
+  @media (min-width: 1024px) {
+    .sb-collapsed .sb-label {
+      @apply pointer-events-none w-0 flex-none overflow-hidden opacity-0;
+      transform: translateX(-6px);
+    }
+    .sb-collapsed .sb-brand { @apply justify-center gap-0 px-0; }
+    .sb-collapsed .sb-item { @apply justify-center gap-0 px-0; }
+    .sb-collapsed .sb-chev { @apply hidden; }
+    .sb-collapsed .sb-sub-wrap { @apply hidden; }
+    .sb-collapsed .sb-nav,
+    .sb-collapsed .sb-foot { padding-left: 14px; padding-right: 14px; }
+    .sb-collapsed .sb-collapse-ico { transform: rotate(180deg); }
+
+    /* The sub-list, flown out beside the rail. The left padding is a
+       transparent bridge: without it the pointer would cross a gap that
+       belongs to neither the row nor the panel, and the panel would close
+       on the way over. */
+    .sb-collapsed .sb-fly {
+      @apply fixed z-50 block;
+      padding-left: var(--sb-fly-pad, 10px);
+      animation: sb-fly-in 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sb-collapsed .sb-fly::before {
+      content: '';
+      @apply absolute h-0 w-0;
+      left: calc(var(--sb-fly-pad, 10px) - 7px);
+      top: var(--sb-fly-arrow, 15px);
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 7px solid #12c56b;
+    }
+  }
+
+  .sb-fly { @apply hidden; }
+  .sb-fly-card {
+    @apply overflow-y-auto rounded-2xl border border-white/10 p-2;
+    background: #0d1322;
+    border-left: 3px solid #12c56b;
+    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.95);
+  }
+  .sb-fly-list { @apply flex min-w-[210px] max-w-[290px] flex-col gap-0.5; }
+  .sb-fly-tip {
+    @apply whitespace-nowrap px-3 py-2 text-[12.5px] font-bold text-white;
+  }
+  .sb-fly-link {
+    @apply flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px]
+           font-semibold text-sidebar-text transition-colors
+           hover:bg-white/[0.07] hover:text-white;
+  }
+  .sb-fly-link-active {
+    @apply font-bold text-white;
+    background: rgba(18, 197, 107, 0.16);
+  }
+
+  /* --------------------------------------------------------- topbar --- */
+  /* One row on a wide screen. Below lg the three scope selects do not fit
+     beside the brand, so they fold into a panel under the bar and a button
+     in the row opens it. */
+  .tb {
+    @apply sticky top-0 z-20 border-b border-line bg-white/85;
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+  }
+  .tb-bar {
+    @apply flex min-h-[64px] w-full items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5;
+  }
+
+  .tb-icon-btn {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-lg border
+           border-line bg-white text-ink transition-colors
+           hover:border-linestrong hover:bg-page
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
+  }
+  .tb-icon-btn-on { @apply border-transparent bg-brand text-white hover:bg-brand-hover; }
+
+  .tb-brand { @apply flex min-w-0 items-center gap-2.5; }
+  .tb-brand-mark { @apply grid h-9 w-9 shrink-0 place-items-center; }
+  .tb-brand-name {
+    @apply block truncate text-[15px] font-extrabold leading-tight text-brand-logo;
+  }
+  .tb-brand-sub {
+    @apply hidden max-w-full truncate text-[8.5px] font-semibold leading-tight
+           text-inkmuted sm:block;
+    letter-spacing: 0.07em;
+  }
+
+  /* ------------------------------------------------------- user menu --- */
+  .um-btn {
+    @apply flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line
+           bg-white pl-1 pr-2 transition-colors hover:border-linestrong
+           hover:bg-page focus:outline-none focus-visible:ring-2
+           focus-visible:ring-brand/40 sm:pl-1.5;
+  }
+  .um-btn-on { @apply border-linestrong bg-page; }
+  .um-avatar {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-md text-[12px]
+           font-extrabold text-white;
+    background: linear-gradient(135deg, #22c56b 0%, #0f9d57 100%);
+  }
+  .um-avatar-lg { @apply h-9 w-9 rounded-lg text-[14px]; }
+  .um-name { @apply block truncate text-[12.5px] font-bold leading-tight text-ink; }
+  .um-role { @apply block truncate text-[10px] font-semibold leading-tight text-inkmuted; }
+  .um-mail { @apply block truncate text-[11px] font-medium leading-tight text-inkmuted; }
+  .um-chev { @apply shrink-0 text-inkmuted transition-transform duration-200; }
+  .um-chev-on { @apply rotate-180; }
+
+  .um-pop {
+    @apply absolute right-0 top-[calc(100%+6px)] z-50 w-[232px] overflow-hidden
+           rounded-xl border border-line bg-white p-1.5;
+    box-shadow: 0 18px 44px -16px rgba(16, 32, 24, 0.35);
+    animation: um-in 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .um-head {
+    @apply mb-1 flex items-center gap-2.5 border-b border-line px-2 pb-2.5 pt-1.5;
+  }
+  .um-item {
+    @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px]
+           font-semibold text-danger transition-colors hover:bg-[#fdeeed];
+  }
+
+  .tb-scope { @apply items-center gap-3 xl:gap-4; }
+  .tb-field { @apply min-w-0; }
+  .tb-field-label {
+    @apply block truncate text-[10px] font-bold leading-tight text-inkmuted;
+    letter-spacing: 0.06em;
+  }
+
+  .tb-scope-panel {
+    @apply grid grid-cols-1 gap-3 border-t border-line bg-white px-3 pb-3 pt-3
+           sm:grid-cols-3 sm:px-5;
+    animation: tb-panel-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* Stacked in the panel, the boxes should use the column they are given
+     rather than the fixed width they take in the bar. */
+  .tb-scope-panel .tb-select-wrapper { @apply w-full max-w-none; }
+
+  .tb-select-wrapper {
+    @apply relative mt-0.5 inline-block w-[150px] min-w-0 max-w-[150px]
+           xl:w-[185px] xl:max-w-[185px];
+  }
+  .tb-select-wrapper-sm { @apply w-[110px] max-w-[110px] xl:w-[120px] xl:max-w-[120px]; }
+
+  .tb-select {
+    @apply h-9 w-full min-w-0 rounded-lg border border-line bg-white
+           px-2.5 pr-8 text-[13px] font-semibold text-ink outline-none
+           cursor-pointer appearance-none transition-colors
+           hover:border-linestrong
+           focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23374151' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 10px 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .tb-select-locked {
+    @apply flex items-center bg-[#f8fafc] pr-2.5 text-ink cursor-default select-none
+           hover:border-line;
+    background-image: none;
+  }
+  
+  .tb-select option {
+    @apply text-sm;
+  }
+
+  /* -------------------------------------------------------------- card --- */
+  /* Softer corner, hairline border and a shadow light enough to lift the
+     card off the page without drawing a box around it. */
+  .card {
+    @apply mb-4 rounded-xl border border-line bg-white;
+    box-shadow: 0 1px 2px rgba(16, 32, 24, 0.04), 0 8px 24px -16px rgba(16, 32, 24, 0.18);
+  }
+  .card-head { @apply flex items-center gap-2 border-b border-line px-5 py-3.5; }
+  .card-title { @apply flex items-center gap-2 text-[15px] font-bold tracking-tight; }
+  .card-body { @apply px-5 py-4; }
+  .card-sub { @apply ml-auto text-[12px] font-semibold text-inkmuted; }
+  /* The chart and its legend sit side by side while there is room, and the
+     legend drops underneath once there is not. The floor on the height keeps
+     the two cards level and stops a short chart leaving the row stranded
+     halfway up a desktop page. */
+  .chart-legend {
+    @apply flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-1
+           text-[11px] font-semibold text-inkmuted;
+  }
+  .chart-legend-item { @apply inline-flex items-center gap-1.5 whitespace-nowrap; }
+  .chart-legend-item i { @apply h-2.5 w-2.5 shrink-0 rounded-[3px]; }
+
+  .chart-body {
+    @apply flex h-full flex-wrap content-center items-center justify-center gap-x-8 gap-y-4;
+  }
+
+  /* Grid stretches both cards to the taller of the two. Without this the
+     shorter one keeps its content at the top and leaves the gap at its foot;
+     making the card a column lets its body take the slack and centre. */
+  .chart-card { @apply flex flex-col; }
+  .chart-card .card-body { @apply flex-1; }
+
+  /* ------------------------------------------------------------ modal --- */
+  .mdl-backdrop {
+    @apply fixed inset-0 z-50 flex items-start justify-center overflow-y-auto
+           bg-[#0b1220]/50 p-4 sm:items-center;
+    backdrop-filter: blur(2px);
+    animation: mdl-fade 0.16s ease-out;
+  }
+  .mdl-panel {
+    @apply my-auto w-full overflow-hidden rounded-2xl bg-white outline-none;
+    box-shadow: 0 24px 64px -16px rgba(11, 18, 32, 0.45);
+    animation: mdl-rise 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .mdl-head { @apply flex items-center gap-2 border-b border-line px-5 py-3.5; }
+  .mdl-title { @apply min-w-0 flex-1 truncate text-[15px] font-bold tracking-tight; }
+  .mdl-x {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg text-inkmuted
+           transition-colors hover:bg-pillgrey hover:text-ink;
+  }
+  .mdl-body { @apply max-h-[72vh] overflow-y-auto px-5 py-4; }
+  .mdl-foot {
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-line
+           bg-[#fbfcfd] px-5 py-3;
+  }
+
+  /* ---------------------------------------------------------- confirm --- */
+  .cfm { @apply flex gap-3.5; }
+  .cfm-ico { @apply grid h-11 w-11 shrink-0 place-items-center rounded-full; }
+  .cfm-ico-danger { @apply bg-[#fdeeed] text-danger; }
+  .cfm-ico-brand { @apply bg-okgreenbg text-okgreen; }
+  .cfm-title { @apply text-[15px] font-bold tracking-tight text-ink; }
+  .cfm-name {
+    @apply mt-1 break-words rounded-lg bg-pillgrey px-2.5 py-1.5 text-[13px]
+           font-bold text-ink;
+  }
+  .cfm-msg { @apply mt-2 text-[13px] text-inkmuted; }
+  .cfm-err { @apply mt-2.5 rounded-lg bg-[#fdeeed] px-2.5 py-2 text-[12.5px] font-semibold text-danger; }
+
+  /* --------------------------------------------------- record preview --- */
+  .rec-grid { @apply grid grid-cols-1 gap-x-6 gap-y-0 sm:grid-cols-2; }
+  .rec-row { @apply flex gap-3 border-b border-line py-2 last:border-b-0; }
+  .rec-k {
+    @apply w-[42%] shrink-0 text-[11.5px] font-bold uppercase leading-snug
+           tracking-wide text-inkmuted;
+  }
+  .rec-v { @apply min-w-0 flex-1 break-words text-[13px] text-ink; }
+  .rec-empty { @apply text-[#aab4c3]; }
+
+  /* --------------------------------------------------------------- hero --- */
+  /* The photograph is a background layer rather than an <img>, so it can be
+     cropped by the banner's height instead of dictating it - the file is
+     3:1, and at full width that would be a 450px tall band. A tinted
+     gradient sits over it so the text has something to hold contrast
+     against whatever part of the picture ends up behind it. */
+  .hero {
+    @apply relative -mx-1.5 -mt-2 overflow-hidden rounded-xl sm:-mx-3 sm:-mt-3;
+    min-height: 148px;
+    text-transform: none;
+  }
+  /* hero-bg.jpg is Futuristic-Glass.png resized to 1600px and encoded as a
+     photograph: the source is a 1.5 MB PNG, which is a lossless format
+     carrying a photo it was never suited to, and it would be fetched on
+     every dashboard load. Same picture, 56 KB. The original is untouched. */
+  .hero-bg {
+    @apply absolute inset-0 bg-cover bg-center;
+    background-image: url('../erpIMG/hero-bg.jpg.jpeg');
+  }
+  .hero-tint {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      100deg,
+      rgba(37, 42, 128, 0.94) 0%,
+      rgba(52, 60, 160, 0.84) 28%,
+      rgba(60, 76, 180, 0.42) 52%,
+      rgba(66, 54, 150, 0.72) 82%,
+      rgba(44, 38, 120, 0.92) 100%
+    );
+  }
+  .hero-inner {
+    @apply relative flex flex-col items-start justify-between gap-4 px-5 pb-5
+           pt-4 sm:px-7 sm:pb-14 lg:flex-row lg:items-center;
+  }
+
+  .hero-greet {
+    @apply text-[11.5px] font-bold uppercase text-white/85;
+    letter-spacing: 0.1em;
+  }
+  .hero-name {
+    @apply mt-1 truncate text-[27px] font-extrabold leading-[1.1] tracking-tight
+           text-white sm:text-[32px];
+  }
+  .hero-sub { @apply mt-1.5 text-[12.5px] leading-relaxed text-white/70; }
+
+  .hero-meta { @apply mt-3 flex flex-wrap items-center gap-x-3 gap-y-2; }
+  .hero-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/25
+           bg-white/15 px-2.5 py-1 text-[11.5px] font-bold text-white;
+    backdrop-filter: blur(4px);
+  }
+  .hero-dot {
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-[#38e08a];
+    box-shadow: 0 0 0 3px rgba(56, 224, 138, 0.25);
+  }
+  .hero-chip-bad .hero-dot { @apply bg-[#ffb4a8]; box-shadow: 0 0 0 3px rgba(255, 180, 168, 0.25); }
+  .hero-fact {
+    @apply text-[11.5px] font-semibold text-white/75;
+  }
+  .hero-fact + .hero-fact::before { content: '|'; @apply mr-3 text-white/35; }
+
+  /* Three words that belong to each other, set as a list against a rule
+     rather than as one line broken by bullets - at the right-hand end of a
+     wide banner the rule is what gives them an edge to sit against. */
+  .hero-quote {
+    @apply shrink-0 border-l-2 border-emerald-300/40 pl-4 text-[15px]
+           font-semibold leading-snug text-white/90 lg:text-[16px];
+  }
+  .hero-quote span {
+    @apply mt-0.5 block text-white/75;
+  }
+  .hero-quote b { @apply font-extrabold text-white; }
+
+  /* The row overlaps the banner above it, which is why the banner carries
+     the extra bottom padding - the cards sit in that margin rather than on
+     top of anything that has to be read. Stacked on a phone there is no room
+     for the trick, so it only applies from sm. */
+  .stat-row { @apply relative z-[1] mb-4 sm:-mt-10; }
+
+  /* --------------------------------------------------------- stat card --- */
+  /* Dashboard figures. Lifts on hover so the row reads as a set of objects
+     rather than a painted strip. */
+  .stat-card {
+    @apply flex flex-col gap-2.5 rounded-lg border border-line bg-white p-4
+           transition-all;
+    text-transform: none;
+    box-shadow: 0 1px 2px rgba(16, 32, 24, 0.05), 0 10px 28px -14px rgba(16, 32, 24, 0.22);
+  }
+  .stat-card:hover {
+    @apply -translate-y-0.5 border-linestrong;
+    box-shadow: 0 2px 4px rgba(16, 32, 24, 0.05), 0 18px 36px -20px rgba(16, 32, 24, 0.3);
+  }
+  .stat-ico {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white;
+  }
+  .stat-ico-green { background: linear-gradient(135deg, #2ed47f 0%, #0f9d57 100%); }
+  .stat-ico-blue  { background: linear-gradient(135deg, #5aa9fb 0%, #2f6fe0 100%); }
+  .stat-ico-amber { background: linear-gradient(135deg, #fbbf4d 0%, #e08c12 100%); }
+  .stat-ico-rose  { background: linear-gradient(135deg, #fb8da6 0%, #e04f74 100%); }
+  .stat-ico-teal  { background: linear-gradient(135deg, #4fd1d9 0%, #119aa6 100%); }
+  .stat-top { @apply flex items-center gap-3; }
+  .stat-label {
+    @apply flex min-w-0 flex-1 flex-col text-[12.5px] font-semibold text-inkmuted;
+  }
+  .stat-note { @apply text-[10.5px] font-medium leading-tight text-[#9aa6b8]; }
+  /* NOT truncated. The figure is the whole point of the card, and clipping
+     it to "45,74,85..." to make room for the chart beside it loses the one
+     thing someone came to read. */
+  .stat-value {
+    @apply text-[21px] font-extrabold leading-none tracking-tight text-ink;
+  }
+
+  /* Figure left, 30-day shape right - but the row WRAPS, so on a narrow card
+     the chart drops under the figure instead of squeezing it. mt-auto pins
+     the row, so the figures line up across the set either way. */
+  .stat-bottom {
+    @apply mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2;
+  }
+  .stat-bars { @apply h-7 w-[52px] shrink-0; }
+
+  /* ------------------------------------------------------------ button --- */
+  .btn {
+    @apply inline-flex h-[34px] items-center gap-[7px] whitespace-nowrap rounded-lg
+           border border-line bg-white px-3 text-[13px] font-semibold text-brand-link
+           transition-all hover:border-linestrong hover:bg-[#f3f8f5]
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/30
+           active:translate-y-px disabled:opacity-60 disabled:active:translate-y-0;
+  }
+  .btn-primary {
+    @apply border-transparent font-bold text-white hover:border-transparent;
+    background: linear-gradient(135deg, #22c56b 0%, #0f9d57 100%);
+    box-shadow: 0 6px 16px -8px rgba(18, 197, 107, 0.9);
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-danger {
+    @apply border-transparent bg-danger font-bold text-white
+           hover:border-transparent hover:bg-[#b82d26];
+    box-shadow: 0 6px 16px -8px rgba(211, 55, 47, 0.85);
+  }
+  .btn-ghost { @apply border-transparent bg-transparent text-inkmuted hover:bg-pillgrey; }
+  .btn-dark { @apply border-transparent bg-[#39465c] text-white hover:bg-[#2c3749]; }
+  .btn-submit { @apply mx-auto mt-2 flex h-[38px] w-full max-w-[280px] justify-center; }
+
+  .grc-header-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grc-header-fields-grid .grc-bottom-waybill {
+    grid-column: span 2;
+  }
+  @media (max-width: 1024px) {
+    .grc-header-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grc-header-fields-grid .grc-bottom-waybill { grid-column: span 2; }
+  }
+  @media (max-width: 640px) {
+    .grc-header-fields-grid { grid-template-columns: minmax(0, 1fr); }
+    .grc-header-fields-grid .grc-bottom-waybill { grid-column: auto; }
+  }
+
+  .search-input {
+    @apply h-[34px] w-[220px] rounded-lg border border-line pl-[30px] pr-2.5
+           text-[13px] outline-none transition-colors hover:border-linestrong
+           focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+
+  /* ------------------------------------------------------------- table --- */
+  .dt { @apply w-full border-collapse text-[12.5px] leading-[1.1]; }
+  /* Headings WRAP. They used to be whitespace-nowrap, so a two-word heading
+     like "Customer Name" or "Customer Contact" forced its column as wide as
+     the whole phrase, and the rows underneath had to wrap instead - a branch
+     name broke across two lines while its heading sat on one. Letting the
+     heading break puts the width back where the data needs it. */
+  /* The header sticks, so the column names stay readable once a long list
+     scrolls - every screen in the app shares this one table. */
+  .dt th {
+    @apply sticky top-0 z-10 whitespace-nowrap border-y border-r border-line bg-thead px-2.5 py-2
+           text-left align-bottom text-[11.5px] font-bold uppercase leading-tight
+           tracking-wide text-inkmuted last:border-r-0;
+  }
+  .dt-nowrap-head th { @apply whitespace-nowrap; }
+  .dt td { @apply border-b border-line px-2.5 py-1 text-cell align-middle; }
+  .dt tbody tr { @apply transition-colors; }
+  .dt tbody tr:nth-child(odd) { @apply bg-rowalt; }
+  .dt tbody tr:hover { @apply bg-[#eaf6f0]; }
+  .dt-empty { @apply py-1.5 text-center text-inkmuted; }
+  .dt-compact { @apply text-[12px] leading-[1.15]; }
+  .dt-compact th { @apply px-2 py-1.5 text-[11px]; }
+  .dt-compact td { @apply px-2 py-1 text-[12px]; }
+  .dt-compact .act-btn { @apply h-6 w-6 rounded-md; }
+
+  /* On a narrow screen the columns were squeezing instead of scrolling, so
+     every cell wrapped to three lines. A floor on the table width makes the
+     wrapper's overflow-x do its job. Tables that already declare a wider
+     min-width keep it - that utility outranks this rule. */
+  @media (max-width: 767px) {
+    .dt { min-width: 640px; }
+  }
+
+  .pos-header-row { @apply flex min-h-[44px] flex-wrap items-center gap-2 border-b border-line px-3 py-1.5; }
+  .pos-control-row { @apply grid grid-cols-1 items-center gap-2 border-b border-line px-3 py-1.5 md:grid-cols-5; }
+  .pos-items-table { @apply min-w-[1360px] table-fixed text-[12.5px]; }
+  .pos-items-table th { @apply px-2 py-2 text-center align-middle; }
+  .pos-items-table td { @apply px-2 py-2 text-center align-middle; }
+  .pos-items-table th:nth-child(1), .pos-items-table td:nth-child(1) { width: 42px; }
+  .pos-items-table th:nth-child(2), .pos-items-table td:nth-child(2) { width: 105px; }
+  .pos-items-table th:nth-child(3), .pos-items-table td:nth-child(3) { width: 105px; }
+  .pos-items-table th:nth-child(4), .pos-items-table td:nth-child(4) { width: 260px; text-align: left; }
+  .pos-items-table th:nth-child(5), .pos-items-table td:nth-child(5) { width: 75px; }
+  .pos-items-table th:nth-child(6), .pos-items-table td:nth-child(6) { width: 65px; }
+  .pos-items-table th:nth-child(7), .pos-items-table td:nth-child(7) { width: 90px; }
+  .pos-items-table th:nth-child(8), .pos-items-table td:nth-child(8) { width: 105px; }
+  .pos-items-table th:nth-child(9), .pos-items-table td:nth-child(9) { width: 75px; }
+  .pos-items-table th:nth-child(10), .pos-items-table td:nth-child(10), .pos-items-table th:nth-child(11), .pos-items-table td:nth-child(11) { width: 100px; }
+  .pos-items-table th:nth-child(12), .pos-items-table td:nth-child(12) { width: 145px; }
+  .pos-items-table th:nth-child(13), .pos-items-table td:nth-child(13) { width: 75px; }
+  .pos-items-table th:nth-child(14), .pos-items-table td:nth-child(14) { width: 42px; }
+  .pos-till > div:first-child { @apply border-b border-line; }
+  .pos-till > div:nth-child(2), .pos-till > div:nth-child(3) { @apply px-3; }
+  .pos-till > div:nth-child(2) { @apply py-1.5; }
+  .pos-till > div:nth-child(3) { @apply mt-1 py-1.5; }
+  .pos-till > div:nth-last-child(4) { @apply border-t border-line; }
+  .pos-till table.dt { min-width: 1360px; table-layout: fixed; font-size: 12.5px; }
+  .pos-till table.dt th { @apply px-2 py-2 text-center align-middle; }
+  .pos-till table.dt td { @apply px-2 py-2 text-center align-middle; }
+
+  .pill { @apply inline-block rounded-full px-2.5 py-[3px] text-xs font-semibold; }
+  .pill-green { @apply bg-okgreenbg text-okgreen; }
+  .pill-grey { @apply bg-pillgrey text-[#5b6880]; }
+  .pill-blue { @apply bg-[#e8f1fd] text-brand-link; }
+  .pill-red { @apply bg-[#fdeaea] text-danger; }
+  .pill-yellow { @apply bg-[#fff3cd] text-warnyellow; }
+
+  /* Row actions. Bigger hit area, soft square, and a lift on hover so the
+     icons read as buttons rather than painted chips. */
+  .act-btn {
+    @apply inline-flex h-7 w-7 items-center justify-center rounded-lg border
+           border-line bg-pillgrey text-[11px] text-cell cursor-pointer
+           transition-colors focus:outline-none focus-visible:ring-2
+           focus-visible:ring-brand/40 disabled:opacity-50;
+  }
+  .eccom-act-btn {
+    @apply inline-flex w-full items-center justify-center gap-1 rounded border
+           border-line bg-pillgrey px-2 py-[3px] text-[10.5px] font-semibold
+           leading-[1.2] text-cell cursor-pointer whitespace-nowrap
+           transition-colors focus:outline-none focus-visible:ring-2
+           focus-visible:ring-brand/40 disabled:opacity-50;
+  }
+  .act-blue   { @apply border-[#cfe1fb] bg-[#eff5fe] text-[#2366bc]; }
+  .act-blue:hover   { @apply border-[#b4d1f8] bg-[#dfebfd]; }
+  .act-amber  { @apply border-[#fae3ab] bg-[#fff8e6] text-[#a87a00]; }
+  .act-amber:hover  { @apply border-[#f6d587] bg-[#fdf0cd]; }
+  .act-red    { @apply border-[#f8cfcc] bg-[#fdeeed] text-[#c5302a]; }
+  .act-red:hover    { @apply border-[#f3b4b0] bg-[#fbdedc]; }
+  .act-green  { @apply border-[#c3e9d4] bg-[#e9f7ef] text-[#157a43]; }
+  .act-green:hover  { @apply border-[#a5dcbe] bg-[#d9f0e3]; }
+  .act-teal   { @apply border-[#bbe6e2] bg-[#e6f6f5] text-[#0b7c72]; }
+  .act-teal:hover   { @apply border-[#9bdad4] bg-[#d5efed]; }
+  .act-orange { @apply border-[#fbdcb8] bg-[#fff3e5] text-[#c26a00]; }
+  .act-orange:hover { @apply border-[#f8c994] bg-[#feead2]; }
+  .act-slate  { @apply border-[#dde3ec] bg-[#f1f4f8] text-[#5b6880]; }
+  .act-slate:hover  { @apply border-[#ccd5e2] bg-[#e5eaf1]; }
+  .act-violet { @apply border-[#ddd0f8] bg-[#f3eefd] text-[#5b21b6]; }
+  .act-violet:hover { @apply border-[#c9b4f3] bg-[#eae0fb]; }
+  /* old solid row buttons render as the soft tints (30-10-2026) */
+  .act-btn.bg-danger { @apply border-[#f8cfcc] bg-[#fdeeed] text-[#c5302a]; }
+  .act-btn.bg-danger:hover { @apply border-[#f3b4b0] bg-[#fbdedc]; }
+  .act-btn.bg-\[\#2b7fd4\] { @apply border-[#cfe1fb] bg-[#eff5fe] text-[#2366bc]; }
+  .act-btn.bg-\[\#2b7fd4\]:hover { @apply border-[#b4d1f8] bg-[#dfebfd]; }
+
+  /* CSV / Excel / PDF. Same softened treatment as the row actions, so the
+     two sets of coloured buttons on a list screen read as one family. */
+  .exp-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg border bg-white
+           text-[12.5px] font-bold transition-colors disabled:opacity-50
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40;
+  }
+  .exp-csv { @apply border-[#d5dbe5] text-[#5b6880]; }
+  .exp-csv:not(:disabled):hover { @apply border-[#c0c9d7] bg-[#f3f5f8]; }
+  .exp-xls { @apply border-[#bfe3cf] text-[#15703f]; }
+  .exp-xls:not(:disabled):hover { @apply border-[#9fd6b7] bg-[#eef8f2]; }
+  .exp-pdf { @apply border-[#f6cdc8] text-[#bd3a30]; }
+  .exp-pdf:not(:disabled):hover { @apply border-[#f0b2ab] bg-[#fdf0ef]; }
+
+  /* -------------------------------------------------------------- form --- */
+  /* The generic add / edit form: a narrower card, centred on the page, with
+     each label beside its control instead of stacked above it. Scoped to this
+     one layout - the transaction and POS forms keep .form-grid, where the
+     dense multi-column arrangement is what makes them usable. */
+  .form-card { @apply mx-auto w-full max-w-3xl; }
+
+  .form-rows { @apply grid grid-cols-1 gap-x-5 gap-y-3; }
+  .form-rows .f-field {
+    @apply grid items-start gap-x-4;
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  /* The label takes column one; everything after it - the control, and the
+     error line under it - takes column two, stacking down that column. */
+  .form-rows .f-field > .f-label {
+    @apply mb-0 self-center;
+    grid-column: 1;
+  }
+  .form-rows .f-field > :not(.f-label) { grid-column: 2; }
+
+  /* No room for two columns on a phone, so it goes back to stacked. */
+  @media (max-width: 639px) {
+    .form-rows .f-field { @apply block; }
+    .form-rows .f-field > .f-label { @apply mb-[5px]; }
+  }
+
+  .form-grid { @apply grid grid-cols-1 gap-x-[22px] gap-y-3.5 md:grid-cols-2 xl:grid-cols-3; }
+  .form-grid-4 { @apply grid grid-cols-1 gap-x-[22px] gap-y-3.5 md:grid-cols-2 xl:grid-cols-4; }
+  .form-grid-6 { @apply grid grid-cols-1 gap-x-[22px] gap-y-3.5 md:grid-cols-2 xl:grid-cols-6; }
+  .f-label { @apply mb-[5px] block text-[12.5px] font-semibold text-ink; }
+  .f-req { @apply ml-0.5 text-danger; }
+  .f-hint { @apply ml-1 text-[11.5px] text-inkmuted; }
+  .f-input {
+    @apply h-9 w-full rounded-lg border border-line bg-white px-2.5 text-[13.5px]
+           text-ink outline-none transition-colors hover:border-linestrong
+           focus:border-brand focus:ring-2 focus:ring-brand/20
+           read-only:bg-[#f2f4f8] read-only:hover:border-line;
+  }
+  .attachment-picker {
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  .attachment-picker:hover {
+    border-color: #12a65e;
+    background-color: #f3fbf6;
+  }
+  .attachment-action {
+    @apply inline-flex min-h-8 shrink-0 items-center justify-center rounded border px-2 py-1
+           text-[12px] font-semibold;
+    border-color: #bfe3cf;
+    background-color: #fff;
+    color: #0f9d57;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .attachment-action:hover:not(:disabled) {
+    border-color: #0f9d57;
+    background-color: #0f9d57;
+    color: #fff;
+  }
+  .attachment-action:active:not(:disabled) {
+    border-color: #0b6b3a;
+    background-color: #0b6b3a;
+    color: #fff;
+  }
+  .attachment-action:focus-visible {
+    outline: 2px solid rgba(18, 166, 94, 0.45);
+    outline-offset: 2px;
+  }
+  .attachment-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .attachment-action-danger {
+    border-color: #f8cfcc;
+    color: #c5302a;
+  }
+  .attachment-action-danger:hover:not(:disabled) {
+    border-color: #c5302a;
+    background-color: #c5302a;
+    color: #fff;
+  }
+  .attachment-action-danger:active:not(:disabled) {
+    border-color: #a9231e;
+    background-color: #a9231e;
+    color: #fff;
+  }
+  .f-textarea { @apply min-h-[76px] resize-y py-2; }
+  .f-radio-row { @apply flex h-9 items-center gap-[18px]; }
+  .f-radio { @apply inline-flex items-center gap-1.5 text-[13.5px]; }
+  .f-err { @apply mt-1 text-xs text-danger; }
+  .form-section + .form-section { @apply mt-[18px] border-t border-line pt-4; }
+  .form-section-title { @apply mb-3 mt-1 text-[15px] font-bold tracking-tight; }
+
+  .info-box {
+    @apply mb-4 rounded-xl border border-[#cfe6f6] bg-[#eaf4fb] px-4 py-3
+           text-[13px] text-[#2b4a63];
+  }
+  .note-box { @apply mb-3.5 text-[12.5px] leading-[1.8] text-[#5c6a82]; }
+  .kbd {
+    @apply rounded bg-[#2f3a4f] px-[7px] py-0.5 text-[11.5px] text-white;
+  }
+  .kbd-hint { @apply my-2 flex items-center gap-1.5 text-[13px] text-danger; }
+
+  /* ------------------------------------------------------- multiselect --- */
+  .ms-control {
+    @apply flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border
+           border-line bg-white p-1 px-1.5 cursor-text transition-colors
+           hover:border-linestrong focus-within:border-brand
+           focus-within:ring-2 focus-within:ring-brand/20;
+  }
+  .ms-control-single { flex-wrap: nowrap; }
+  .ms-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-pillgrey px-[9px] py-[3px]
+           text-[12.5px] font-semibold text-[#3d4a61];
+  }
+  .ms-input { @apply h-[26px] min-w-[60px] flex-1 border-0 text-[13px] outline-none; }
+  .ms-input-collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    flex: 0 0 0 !important;
+    padding: 0 !important;
+    opacity: 0;
+  }
+  .ms-menu {
+    @apply absolute left-0 top-[calc(100%+3px)] z-[70] max-h-60 min-w-full overflow-y-auto
+           rounded-md border border-linestrong bg-white shadow-pop;
+  }
+  .ms-opt { @apply cursor-pointer px-[11px] py-2 text-[13px] hover:bg-[#eef4fd]; }
+
+  /* ----------------------------------------------------------- mapping --- */
+  .map-tbl { @apply w-full border-collapse; }
+  .map-tbl th { @apply border-y border-line bg-thead px-3 py-2.5 text-center font-bold; }
+  .map-tbl td { @apply border-b border-line px-3 py-2; }
+  .map-key { @apply w-[38%] text-brand-link; }
+
+  .vs-group { @apply mb-3.5 rounded-md border border-line px-4 py-3.5; }
+
+  .flash { @apply mb-3.5 rounded-md px-3.5 py-2.5 text-[13px]; }
+  .flash-ok { @apply bg-okgreenbg text-okgreen; }
+  .flash-err { @apply bg-[#fdecea] text-danger; }
+}
+
+/* ==========================================================================
+   Scrollbars.
+
+   The platform default draws a wide track with a stepper button at each end,
+   which is what sits down the side of every long list. These replace it with
+   a slim rounded thumb on no track at all, and drop the steppers. The bar
+   still appears while there is somewhere to scroll - it is the chrome that
+   goes, not the indicator.
+   ========================================================================== */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #c3ccd8 transparent;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #c3ccd8;
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: #a7b3c3; background-clip: content-box; }
+/* the stepper arrows at either end */
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* sidebar scrollbar, matching the original's inner scroll track */
+/* Someone who has asked for less motion still needs the menu to open and
+   the dialog to appear - only the travel is dropped. */
+@media (prefers-reduced-motion: reduce) {
+  .sb-shell,
+  .sb-sub-wrap,
+  .sb-collapse-ico { transition-duration: 0.01ms; }
+  .sb-fly,
+  .mdl-backdrop,
+  .mdl-panel { animation-duration: 0.01ms; }
+}
+
+@keyframes um-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mdl-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mdl-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sb-fly-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes tb-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* A sticky header is a screen affordance. In print the table is laid out
+   across pages and a stuck cell can repeat or land over the body, so it goes
+   back to flowing with the rest of the table. */
+@media print {
+  .dt th { position: static; }
+}
+
+.sb-nav { padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 2px; transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+/* The rail scrolls, but shows no bar for it. Besides reading as a seam down
+   the edge of the panel, a visible bar takes its width off the right side
+   only - which pushed every centred icon on the mini rail off the panel's
+   axis. The nav still scrolls by wheel, trackpad, touch and keyboard. */
+.sb-nav { scrollbar-width: none; }
+.sb-nav::-webkit-scrollbar { display: none; }
+
+
+.spin {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid #c9d4e8; border-top-color: #2b57b0;
+  border-radius: 50%; animation: sp .7s linear infinite;
+}
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* Tabbed form header (Suppliers / Agents / Customers).
+   Two columns on mobile, one per tab from --tab-count on desktop, so removing
+   a tab does not leave an empty cell. Tailwind cannot generate a class name
+   built at runtime, hence the custom property. */
+.tabstrip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .tabstrip {
+    grid-template-columns: repeat(var(--tab-count, 4), minmax(0, 1fr));
+  }
+}
+
+/* Printable documents (GRC Print, barcode preview, purchase invoice).
+   At print time only .print-doc survives: the sidebar, top bar and the
+   Print / Back buttons are dropped so the paper output is just the document. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  
+  /* Hide everything except print-doc */
+  body > *:not(.print-doc) {
+    display: none !important;
+  }
+  
+  .print-doc {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    inset: auto !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+  }
+  
+  .print-doc * {
+    visibility: visible !important;
+  }
+  
+  .no-print { display: none !important; }
+  
+  /* Ensure invoice tables print correctly */
+  .prn-tbl {
+    width: 100% !important;
+    font-size: 11px !important;
+    table-layout: fixed;
+  }
+  .prn-tbl th, .prn-tbl td {
+    padding: 4px 6px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Prevent page breaks inside important sections */
+  .print-doc > div {
+    break-inside: avoid;
+  }
+  
+  /* Allow table to paginate naturally */
+  .prn-tbl {
+    break-inside: auto;
+  }
+  
+  /* Prevent row breaks */
+  .prn-tbl tr {
+    break-inside: avoid;
+  }
+  
+  /* Ensure HSN summary and totals stay together */
+  .print-doc .grid {
+    break-inside: avoid;
+  }
+  
+  /* Keep footer together */
+  .print-doc .footer {
+    break-inside: avoid;
+  }
+}
+
+/* For html2pdf.js - ensure the invoice is visible when captured */
+.print-doc {
+  background: white;
+  color: black;
+}
+
+/* ==========================================================================
+   THE LIST PREVIEW MODAL, ON PAPER.
+
+   The generic .print-doc rule above is written for something that is already
+   a page: it pins the box with `position: absolute; inset: 0`, which caps it
+   at exactly one page and stops it fragmenting. The preview is a MODAL, so it
+   brings two more constraints of its own - max-h-[90vh] and overflow-auto on
+   the card, plus overflow-x-auto around a min-w-[1450px] table - and it sits
+   inside a `fixed inset-0` backdrop that confines it to the viewport.
+
+   Printed that way the sheet came out capped at one page, with every money
+   column past the paper's width silently cut off the right-hand edge. So on
+   this one surface all four constraints are lifted and the table is allowed
+   to lay itself out in the page's own width.
+   ========================================================================== */
+@media print {
+  /* the backdrop stops being a fixed viewport-sized layer and becomes
+     ordinary flow, so the card inside it may grow past one page */
+  .preview-backdrop {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: none !important;
+    inset: auto !important;
+  }
+  /* the card stops being pinned and stops clipping itself */
+  .preview-doc {
+    position: static !important;
+    inset: auto !important;
+    max-height: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  /* the horizontal scroller: on paper the table takes the page's own width
+     rather than hiding its right-hand columns off the edge */
+  .preview-doc .overflow-x-auto { overflow: visible !important; }
+  /* a row may not be split down the middle by a page boundary, and the
+     header repeats on every page the table runs onto */
+  .preview-doc table tr { break-inside: avoid; page-break-inside: avoid; }
+  .preview-doc table thead { display: table-header-group; }
+}
+
+/* ==========================================================================
+   GOODS RETURN NOTE - the printable document (components/GrtPrintDocument).
+
+   The preview and body-level print portal share a document. The return
+   uses the A4 printable width and flows across pages. The parcel label
+   starts on a fresh printed page after the last return page.
+   ========================================================================== */
+/* the portal host never shows on screen; it exists only to be printed */
+#grt-print-root { display: none; }
+
+@media print {
+  /* ---- ISOLATE THE SURFACE -------------------------------------------
+     The generic rule above hides the application with `visibility`, which
+     paints nothing but KEEPS every box in the flow. That is fine for a
+     document pinned with `position: absolute; inset: 0`, and wrong for this
+     one, because the preview modal sits inside the admin shell:
+     <main class="px-5"> inside <div class="ml-sidebar">, where ml-sidebar is
+     a REAL 280px margin. A sheet laid out in there is measured against about
+     109mm of a 194mm page, so a 194mm document hung ~37mm off the right edge
+     - losing Net Retail Price and Qty from every row - and began below the
+     whole invisible list rather than at the top of sheet one.
+
+     So the document is portalled to a div at body level and everything else
+     at that level leaves the BOX TREE, exactly as the label run does with
+     #barcode-print-root. Then 194mm is measured against the page itself.
+     The class is present only while the preview is open. */
+  body.printing-grt > *:not(#grt-print-root) { display: none !important; }
+  #grt-print-root {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #grt-print-root * { visibility: visible !important; }
+
+  /* the screen preview never reaches paper (its whole subtree is gone with
+     the shell above); this is belt and braces */
+  .grt-screen { display: none !important; }
+  #grt-print-root[data-grt-mode="grt"] .grt-parcel,
+  #grt-print-root[data-grt-mode="parcel"] .grt-sheet { display: none !important; }
+  #grt-print-root:not([data-grt-mode="parcel"]) .grt-parcel {
+    break-before: page;
+    page-break-before: always;
+  }
+  #grt-print-root .grt-parcel { margin-top: 0 !important; }
+}
+
+.grt-screen { overflow-x: auto; padding: 16px; }
+
+@media screen, print {
+  /* A4 portrait, 8mm all round -> a 194mm x 281mm printable box */
+  .grt-print, .grt-print * { box-sizing: border-box; }
+  .grt-print {
+    display: block !important;
+    width: 194mm;
+    max-width: 194mm;
+    margin: 0 auto;
+    padding: 0;
+  }
+  .grt-sheet {
+    width: 100%;
+    border: 0.5pt solid #000;
+    color: #000;
+    font-size: 9.5pt;
+    line-height: 1.25;
+  }
+
+  /* ---- bands ---------------------------------------------------------- */
+  .grt-band { border-bottom: 0.5pt solid #000; padding: 1.5mm 2mm; }
+  .grt-head { text-align: center; padding: 2mm; font-size: 10pt; break-inside: avoid; }
+  .grt-co { font-size: 18pt; font-weight: 700; line-height: 1.2; }
+  .grt-head div { line-height: 1.2; }
+  .grt-contact a { color: inherit; }
+  .grt-title {
+    text-align: center;
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 1mm 2mm;
+  }
+  .grt-sec {
+    font-size: 11pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: 0.8mm;
+    border-bottom: 0.5pt solid #000;
+    padding-bottom: 0.4mm;
+  }
+
+  /* ---- the label/value grids ------------------------------------------
+     Three columns turn eleven stacked lines into four rows, which is most of
+     what buys the one-page fit. column-gap is generous, row-gap is not:
+     vertical space is the scarce one. */
+  .grt-grid { display: grid; column-gap: 3mm; row-gap: 0.5mm; }
+  .grt-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grt-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grt-supplier { align-items: start; }
+  .grt-supplier .grt-f-l { flex-basis: 39%; }
+  .grt-g3 .grt-f-l { flex-basis: 46%; }
+  .grt-f { display: flex; gap: 1.5mm; min-width: 0; break-inside: avoid; }
+  /* min-width: 0 is what makes the basis real - a flex item's default
+     min-width is auto, so a label longer than its share would otherwise
+     floor the item at its own min-content and knock the values out of line */
+  .grt-f-l { flex: 0 0 42%; min-width: 0; overflow-wrap: break-word; }
+  .grt-f-l::after { content: ':'; }
+  .grt-f-v { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: break-word; }
+  .grt-supplier .grt-f-l { flex: 0 0 auto; white-space: nowrap; min-width: 44mm; padding-right: 2mm; }
+
+  .grt-summary .grt-col { padding: 1.5mm 2mm; min-width: 0; border-bottom: 0.5pt solid #000; }
+  .grt-summary .grt-sec { break-after: avoid; }
+
+  /* ---- the item table -------------------------------------------------- */
+  .grt-tbl, .grt-tax {
+    table-layout: fixed !important;
+    border-collapse: collapse;
+    min-width: 0 !important;
+    border: 0;
+  }
+  /* Override the later shared .prn-tbl rule for GRT only. */
+  .grt-tbl, .grt-tax { width: 100% !important; font-size: 9.5pt !important; }
+  .grt-tbl th, .grt-tbl td,
+  .grt-tax th, .grt-tax td {
+    border: 0.5pt solid #000;
+    padding: 0.65mm 0.8mm !important;
+    white-space: nowrap;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    overflow: visible;
+  }
+  .grt-tbl td.c-description {
+    white-space: normal;
+    overflow-wrap: break-word !important;
+  }
+  .grt-tbl thead th, .grt-tax thead th {
+    font-size: 9pt;
+    font-weight: 700;
+    line-height: 1.15;
+    vertical-align: middle;
+  }
+  .grt-tbl thead th { white-space: normal; }
+  .grt-tbl thead, .grt-tax thead { display: table-header-group; }
+  .grt-tbl tr, .grt-tax tr { break-inside: avoid; page-break-inside: avoid; }
+  .grt-n { text-align: right; font-variant-numeric: tabular-nums; }
+  .grt-c { text-align: center; }
+  .grt-none { text-align: center; padding: 2mm !important; }
+  /* `tr.grt-total`, not `.grt-total`: .prn-tbl sets the `border` SHORTHAND on
+     every cell and a shorthand rewrites border-top. Both would otherwise be
+     one class plus one element, and .prn-tbl is declared later, so it would
+     win on source order and this rule would never paint. */
+  tr.grt-total td { border-top: 1pt solid #000 !important; font-weight: 700; }
+
+  .grt-tbl .c-sl { width: 7%; }
+  .grt-tbl .c-qty { width: 7%; }
+  .grt-tbl .c-bc { width: 12%; }
+  .grt-tbl .c-reference { width: 14%; }
+  .grt-tbl .c-description { width: 30%; }
+  .grt-tbl .c-hsn { width: 10%; }
+  .grt-tbl .c-amt { width: 10%; }
+
+  /* Give tax amounts more room than percentages. */
+  .grt-tax .x-hsn { width: 15%; }
+  .grt-tax .x-tax { width: 19%; }
+  .grt-tax .x-pct { width: 10%; }
+  .grt-tax .x-amt { width: 12%; }
+
+  /* ---- money, words, signatures ---------------------------------------- */
+  .grt-money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5mm; }
+  .grt-money .grt-f { padding: 0.4mm 0; }
+  .grt-money .grt-f-l { flex: 0 0 55%; }
+  .grt-money .grt-f-v { text-align: right; }
+  .grt-net { grid-column: 1 / -1; border-top: 0.5pt solid #000; margin-top: 0.8mm; padding-top: 0.8mm; font-weight: 700; }
+  .grt-net { font-size: 12pt; }
+  .grt-words { font-size: 9.5pt; }
+
+  /* enough room to actually sign, without the blank third of a page the
+     earlier version left */
+  .grt-sign {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4mm;
+    border-bottom: 0;
+    padding-top: 4mm;
+  }
+  .grt-sign > div { text-align: center; }
+  .grt-sign > div > span {
+    display: block;
+    border-top: 0.5pt solid #000;
+    padding-top: 0.6mm;
+    margin-top: 9mm;
+    font-size: 9pt;
+  }
+  .grt-for { font-size: 9pt; }
+  /* a summary block, the words line and the signatures are each meaningless
+     split in half, so none of them may straddle a page boundary */
+  .grt-keep { break-inside: avoid; page-break-inside: avoid; }
+
+  .grt-parcel {
+    margin-top: 8mm;
+    color: #000;
+    border: 1pt solid #000;
+    font-size: 18pt;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-align: left;
+    text-transform: none;
+  }
+  .grt-parcel-section { padding: 9mm 10mm; border-bottom: 1pt solid #000; }
+  .grt-parcel-heading { font-size: 18pt; font-weight: 700; margin-bottom: 2mm; }
+  .grt-parcel-name { font-size: 26pt; font-weight: 700; margin-bottom: 3mm; }
+  .grt-parcel-gstin { display: block; font-size: 20pt; margin-top: 2mm; }
+  .grt-parcel-footer { display: grid; grid-template-columns: 2fr 1fr; font-size: 16pt; break-inside: avoid; }
+  .grt-parcel-footer > div { padding: 5mm 10mm; min-width: 0; }
+  .grt-parcel-footer > div + div { border-left: 1pt solid #000; }
+}
+
+/* ==========================================================================
+   PURCHASE INVOICE PRINT - printable purchase invoice document.
+
+   The PurchaseInvoicePrintView is a modal overlay, so we use a body class
+   to isolate it for printing, ensuring the app shell doesn't interfere.
+   ========================================================================== */
+@media print {
+  body.printing-purchase-invoice > *:not(.print-doc-wrapper) {
+    display: none !important;
+  }
+
+  body.printing-purchase-invoice .print-doc-wrapper {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-purchase-invoice .print-doc-wrapper * {
+    visibility: visible !important;
+  }
+
+  body.printing-purchase-invoice .print-doc {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  body.printing-purchase-invoice .no-print {
+    display: none !important;
+  }
+
+  body.printing-purchase-invoice {
+    background: white !important;
+  }
+
+  /* Ensure the fixed overlay doesn't interfere with print */
+  body.printing-purchase-invoice > div.fixed {
+    position: static !important;
+    inset: auto !important;
+  }
+}
+
+/* ==========================================================================
+   GRC PRINT - printable GRC document.
+   
+   Similar to GRT, the GRC print page uses a body class to isolate the document
+   for printing, ensuring the app shell (sidebar, top bar) doesn't interfere
+   with the print output.
+   ========================================================================== */
+@media print {
+  body.printing-grc > *:not(.print-doc-wrapper) {
+    display: none !important;
+  }
+
+  /* Scope these to the GRC body class: the generic invoice rule at the top
+     of this stylesheet (`body > *:not(.print-doc)`) also matches this wrapper
+     and would otherwise hide it, blanking the challan. A plain
+     `.print-doc-wrapper` selector loses that specificity contest. */
+  body.printing-grc .print-doc-wrapper {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.printing-grc .print-doc-wrapper * {
+    visibility: visible !important;
+  }
+
+  body.printing-grc .print-doc-wrapper .print-doc {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .no-print { display: none !important; }
+
+  body.printing-grc {
+    background: white !important;
+  }
+}
+
+/* Stock Transfer Packet print preview (one selected transfer). Mirrors the
+   GRC isolation: the generic body > *:not(.print-doc) rule would otherwise
+   hide the portalled wrapper and print a blank page. */
+@media print {
+  body.printing-stp > *:not(.stp-print-page) {
+    display: none !important;
+  }
+
+  body.printing-stp .stp-print-page {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    inset: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+
+  body.printing-stp .stp-print-page * {
+    visibility: visible !important;
+  }
+
+  body.printing-stp .stp-doc-paper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ==========================================================================
+   BARCODE LABEL SHEET - its own print surface, deliberately not .print-doc.
+
+   The rule above hides the application with `visibility`, which is right for
+   a one-page invoice: the boxes stay in flow, the document sits on top of
+   them, one sheet comes out. It is wrong for a label run, and that is what
+   produced the blank pages this block exists to fix.
+
+     - `visibility: hidden` paints nothing but KEEPS every box in the flow, so
+       the admin shell (280mm-wide sidebar offset, top bar, the always-open
+       Add Item card, the item grid) still paginated. The printer was asked
+       for three sheets of a document whose every glyph had been made
+       invisible, so it produced three blank sheets. Removing the shell from
+       the BOX TREE with `display: none` is what actually stops it.
+
+     - `.print-doc { position: absolute; inset: 0 }` over-constrains height,
+       so the box is stretched to one page and stops fragmenting. A sheet of
+       labels has to be free to break across as many pages as it needs.
+
+   Everything below is gated on a class that exists only while a label run is
+   in flight, so the rules above are what still govern every other print
+   screen in the application - the GRC print view, the tax invoice, the
+   purchase invoice and the Inventory label sheet are untouched. The block
+   above is APPENDED TO, never edited, for that reason.
+   ========================================================================== */
+/* A sticker is a physical object - it may not be split down the middle by
+   a page boundary. Not scoped to the print root: the Inventory label sheet
+   is the same component on paper and wants the same guarantee. */
+.barcode-label {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* CODE128 bars are SVG <rect fill="#000">, never a CSS background, so they
+   survive Chrome's default "Background graphics: off". This keeps them
+   solid black rather than dithered grey, which is what a scanner needs. */
+.barcode-label svg,
+.barcode-label svg * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* LABELS FLOW A ROW AT A TIME - they are not one page each.
+
+   This used to force `page-break-after: always` on every sticker, so an
+   11-label run became 12 pages: one 50mm label stranded at the left of a
+   210mm sheet with the rest of the width blank, and a trailing empty sheet.
+   The sheet is a grid whose tracks are the label's own millimetre size, so
+   letting it break between ROWS puts every sticker on the paper at its real
+   size - two-up on A4, as many rows per page as the paper holds, and as many
+   labels per page as the configured stock allows - while still never
+   splitting one label down the middle. */
+.barcode-label {
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+  break-after: auto !important;
+  page-break-after: auto !important;
+}
+.print-doc {
+  break-after: auto !important;
+  page-break-after: auto !important;
+}
+
+.prn-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.prn-tbl th,
+.prn-tbl td { border: 1px solid #000; padding: 4px 6px; }
+.prn-tbl thead th { font-weight: 700; text-align: center; }
+.prn-tbl tfoot td { border-top: 2px solid #000; }
+
+/* Purchase Invoice totals block */
+.tot-tbl { border-collapse: collapse; min-width: 460px; font-size: 13px; }
+.tot-tbl td { border: 1px solid #dbe1ea; padding: 6px 10px; }
+.tot-tbl td:first-child { text-align: right; color: #4a5568; }
+
+/* Sub-items are an icon beside a label; the rule above only sets the box. */
+.sb-sub-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+/* Heading over the fields in a record preview that no list column declares. */
+.rec-more {
+  margin: 18px 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #9aa6b8;
+}
+
+/* The product mark in the top bar. Height-driven so the bar's own height
+   stays in charge; the width follows the artwork's aspect. */
+.tb-logo {
+  height: 34px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Dashboard and Website Analytics.
+
+   The dashboard reuses the existing .card, .stat-card, .hero and .dt rules;
+   only the pieces those screens introduced are added here. Kept out of the
+   @layer components block above so a later edit to the shared cards cannot
+   silently drop them.
+   ========================================================================== */
+
+.stat-ico-violet { background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); }
+
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stat-change-good { background: #e6f5ec; color: #157a43; }
+.stat-change-bad { background: #fdeaea; color: #c5302a; }
+.stat-change-flat,
+.stat-change-neutral { background: #eef1f6; color: #5b6880; }
+.stat-prev {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8b97ac;
+}
+.stat-value-sm { font-size: 15px; line-height: 1.25; letter-spacing: 0; }
+
+.dash-flash {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dash-flash .btn { height: 28px; }
+
+.dash-controls { padding: 14px 16px 15px; }
+.dash-controls-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.dash-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8b97ac;
+}
+.dash-period {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #223047;
+}
+.dash-period-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8b97ac;
+}
+.dash-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dash-actions .btn { height: 32px; }
+
+.range-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.range-presets { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.range-chip {
+  border: 1px solid #e3e8f0;
+  background: #fff;
+  color: #5b6880;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.range-chip:hover:not(:disabled) { border-color: #cbd5e3; background: #f4f7f5; }
+.range-chip-on {
+  border-color: #12a65e;
+  background: #e9f7ef;
+  color: #0b7c46;
+  box-shadow: inset 0 0 0 1px rgba(18, 166, 94, 0.18);
+}
+.range-chip:disabled { opacity: 0.55; cursor: wait; }
+.range-custom { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.range-date { display: flex; flex-direction: column; gap: 3px; }
+.range-date span { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8b97ac; }
+.range-date .f-input { height: 31px; width: 145px; font-size: 12px; }
+.range-error { font-size: 11.5px; font-weight: 700; color: #c5302a; }
+.range-label { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #6b7a94; white-space: nowrap; }
+
+.dash-grid-2,
+.dash-grid-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 1280px) {
+  .dash-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.dash-subhead {
+  margin: 13px 0 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b97ac;
+}
+.dash-list { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.dash-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #eef2f6;
+  padding: 4px 0;
+  font-size: 12px;
+}
+.dash-list li:last-child { border-bottom: 0; }
+.dash-list-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #46556f; }
+.dash-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dash-mini-stats > div {
+  border: 1px solid #eef2f6;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: #fbfcfd;
+}
+.dash-mini-stats span { display: block; font-size: 10.5px; font-weight: 700; color: #8b97ac; }
+.dash-mini-stats strong { display: block; margin-top: 2px; font-size: 17px; line-height: 1.15; font-weight: 800; color: #223047; }
+.dash-hint {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid #dce9e1;
+  border-radius: 10px;
+  background: #f5fbf7;
+  padding: 12px;
+}
+.dash-hint-ico {
+  display: grid;
+  height: 34px;
+  width: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e1f3e8;
+  color: #0f7a46;
+}
+.dash-hint strong { display: block; font-size: 13px; color: #223047; }
+.dash-hint p { margin-top: 3px; font-size: 11.5px; line-height: 1.55; color: #5c6a82; }
+.dash-hint code, .dash-note-line code, .wa-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dash-note-line { margin-top: 10px; font-size: 11.5px; line-height: 1.6; color: #5c6a82; }
+.dash-note-line code { border-radius: 4px; background: #f0f3f7; padding: 1px 4px; font-size: 10.5px; }
+.dash-table-wrap { width: 100%; overflow-x: auto; }
+.dash-table-wrap .dt { min-width: 680px; }
+.dash-doc-link { font-weight: 700; color: #2366bc; }
+.dash-doc-link:hover { text-decoration: underline; }
+.dash-empty { padding: 14px 0; font-size: 12px; color: #8b97ac; }
+.dash-empty.pad { padding: 24px; text-align: center; }
+.dash-link { color: #2366bc; font-weight: 700; }
+.dash-notes { margin-top: 0; }
+.dash-notes ul, .dash-notes-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #5c6a82;
+}
+.center-load { display: flex; min-height: 140px; width: 100%; align-items: center; justify-content: center; }
+.center-load.pad { min-height: 90px; }
+.pad { padding: 20px; }
+
+/* --------------------------------------------------------------- bars --- */
+.bar-list { display: flex; flex-direction: column; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.bar-row { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bar-top { display: flex; align-items: baseline; gap: 10px; }
+.bar-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: #46556f; }
+.bar-value { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #223047; }
+.bar-sub { font-size: 10.5px; font-weight: 500; color: #8b97ac; }
+.bar-track { display: block; height: 5px; overflow: hidden; border-radius: 999px; background: #eef2f6; }
+.bar-fill { display: block; height: 100%; border-radius: 999px; }
+.bar-fill-green { background: linear-gradient(90deg, #55d68c, #12a65e); }
+.bar-fill-blue { background: linear-gradient(90deg, #7bb6fb, #2f6fe0); }
+.bar-fill-amber { background: linear-gradient(90deg, #f7c96b, #dd9412); }
+.bar-fill-teal { background: linear-gradient(90deg, #63d8d3, #0f9aa3); }
+.bar-fill-rose { background: linear-gradient(90deg, #f9a1b5, #df5174); }
+
+/* ------------------------------------------------- website analytics --- */
+.wa-head {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  padding: 22px 24px;
+  color: #fff;
+  background:
+    radial-gradient(120% 180% at 92% -30%, rgba(110, 255, 187, 0.26), transparent 58%),
+    linear-gradient(118deg, #0b2218 0%, #10402d 54%, #0d6a43 100%);
+  box-shadow: 0 16px 36px -28px rgba(8, 50, 32, 0.9);
+}
+.wa-head-copy { min-width: 0; }
+.wa-eyebrow { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.58); }
+.wa-head h1 { margin-top: 3px; font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.wa-head p { margin-top: 5px; max-width: 620px; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, 0.67); }
+.wa-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.66); }
+.wa-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.86);
+}
+.wa-status i { height: 6px; width: 6px; border-radius: 999px; background: #9aa6b8; box-shadow: 0 0 0 3px rgba(154, 166, 184, 0.18); }
+.wa-status-ok i { background: #38e08a; box-shadow: 0 0 0 3px rgba(56, 224, 138, 0.22); }
+.wa-status-warn i { background: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2); }
+.wa-status-bad i { background: #ff9b8f; box-shadow: 0 0 0 3px rgba(255, 155, 143, 0.2); }
+.wa-status-wait i { background: #cbd5e3; box-shadow: 0 0 0 3px rgba(203, 213, 227, 0.18); }
+.wa-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wa-head-btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.wa-head-btn:hover { border-color: rgba(255, 255, 255, 0.34); background: rgba(255, 255, 255, 0.17); }
+.wa-stat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (min-width: 640px) { .wa-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .wa-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wa-funnel { display: flex; flex-direction: column; gap: 9px; }
+.wa-funnel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #eef2f6;
+  padding-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b97ac;
+}
+.wa-funnel-top strong { font-size: 18px; font-weight: 800; color: #223047; }
+.wa-funnel-step { display: flex; flex-direction: column; gap: 3px; }
+.wa-funnel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.wa-funnel-label { font-size: 11.5px; font-weight: 700; color: #46556f; }
+.wa-funnel-value { font-size: 11.5px; font-weight: 800; color: #223047; }
+.wa-funnel-value em { margin-left: 6px; font-size: 10px; font-style: normal; font-weight: 600; color: #8b97ac; }
+.wa-funnel-track { display: block; height: 7px; overflow: hidden; border-radius: 999px; background: #eef2f6; }
+.wa-funnel-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #55d68c, #12a65e); }
+.wa-searches { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wa-searches li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e3e8f0;
+  border-radius: 999px;
+  background: #fbfcfd;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: #46556f;
+}
+.wa-searches b { font-size: 10.5px; color: #2366bc; }
+.wa-path { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-code {
+  margin: 10px 0 2px;
+  overflow-x: auto;
+  border: 1px solid #e3e8f0;
+  border-radius: 9px;
+  background: #0f1c17;
+  padding: 12px 14px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #d8f3e2;
+}
+.wa-hint { background: #fffdf3; border-color: #f1e5b5; }
+.wa-hint strong { font-size: 13px; color: #7a5a00; }
+.wa-hint p { margin-top: 3px; font-size: 11.5px; line-height: 1.6; color: #7a6a3a; }
+.wa-hint code { border-radius: 4px; background: #f6efd5; padding: 1px 4px; }
+.wa-install { margin-top: 0; }
+
+/* Inter Company Delivery Challan print (30-10-2026) - its own classes, so the
+   shared .print-doc rules used by other screens are untouched. The copy under
+   <body> is hidden on screen and is the only thing printed. Higher specificity
+   than `body > *:not(.print-doc)` above, so it is not hidden by that rule. */
+.ic-dc-print-copy { display: none; }
+@media print {
+  html body > .ic-dc-print-copy {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body > .ic-dc-print-copy * { visibility: visible !important; }
+  html body > .ic-dc-print-copy .ic-dc-doc { max-width: 100% !important; margin: 0 !important; }
+}
+
+/* ==========================================================================
+   Header quick actions, Frequently Visited Pages, release announcement and
+   release administration.
+
+   Kept out of the @layer components block so a later edit to the shared
+   primitives cannot drop these. The four feature prefixes are deliberately
+   separate: .qa- (quick actions), .sb-freq- (sidebar), .rel- (announcement
+   and detail) and .rel-admin- (management screen).
+   ========================================================================== */
+
+/* ------------------------------------------------------- quick actions --- */
+.qa-wrap {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: 4px;
+}
+
+.qa-full {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.qa-compact {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The three full buttons plus the three scope selectors need the wider
+   desktop before they can share one row without crowding. Between lg and
+   this point the compact Create menu keeps the bar on one line. */
+@media (min-width: 1360px) {
+  .qa-full { display: flex; }
+  .qa-compact { display: none; }
+}
+
+.qa-btn {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 0 11px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.qa-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.qa-btn:active { transform: translateY(0); }
+
+.qa-btn:focus-visible,
+.qa-compact-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(18, 166, 94, 0.25);
+}
+
+/* POS is the primary document and carries the strongest colour. DC is a
+   charcoal slate so it cannot be mistaken for the POS button at a glance.
+   GRC uses the product green, because receiving stock is the counterweight
+   to selling it. */
+.qa-btn-pos {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 7px 16px -9px rgba(29, 78, 216, 0.9);
+}
+.qa-btn-dc {
+  background: linear-gradient(135deg, #52627a 0%, #283548 100%);
+  box-shadow: 0 7px 16px -9px rgba(40, 53, 72, 0.8);
+}
+.qa-btn-grc {
+  background: linear-gradient(135deg, #16b978 0%, #0b7f50 100%);
+  box-shadow: 0 7px 16px -9px rgba(11, 127, 80, 0.85);
+}
+
+.qa-compact-btn {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 0 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.qa-compact-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.qa-compact-btn:active { transform: translateY(0); }
+
+.qa-compact-create {
+  background: linear-gradient(135deg, #223047 0%, #0f1b2c 100%);
+  box-shadow: 0 7px 16px -9px rgba(15, 27, 44, 0.85);
+}
+
+.qa-compact-on { filter: brightness(1.08); }
+.qa-compact-label { line-height: 1; }
+.qa-compact-chev { opacity: 0.7; }
+
+.qa-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 244px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 18px 44px -16px rgba(16, 32, 24, 0.35);
+  animation: qa-pop 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes qa-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.qa-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 8px;
+  text-decoration: none;
+  transition: background-color 0.14s ease;
+}
+
+.qa-menu-item:hover { background: #f4f8f6; }
+
+.qa-menu-ico {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.qa-menu-ico-pos { background: #e8f1fd; color: #1d4ed8; }
+.qa-menu-ico-dc { background: #eef1f6; color: #334155; }
+.qa-menu-ico-grc { background: #e6f5ec; color: #0b7f50; }
+
+.qa-menu-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #223047;
+}
+
+.qa-menu-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #6b7a94;
+}
+
+@media (max-width: 640px) {
+  .qa-wrap { margin-left: 0; }
+}
+
+/* Below 480px the bar has no room for a word beside the mark. The button
+   keeps its accessible name through `title`, and the menu still carries the
+   full labels. */
+@media (max-width: 480px) {
+  .qa-compact-btn {
+    width: 36px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+  .qa-compact-label,
+  .qa-compact-chev { display: none; }
+  .qa-menu { left: -8px; }
+}
+
+/* --------------------------------------------- frequently visited pages --- */
+.sb-freq { margin-bottom: 2px; }
+
+.sb-freq-head { position: relative; }
+
+.sb-freq-head .sb-item-ico { color: #8fa0ba; }
+
+.sb-freq-count {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(18, 197, 107, 0.16);
+  padding: 0 5px;
+  color: #6ee7a8;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sb-freq-list { gap: 1px; }
+
+.sb-freq-link {
+  position: relative;
+  min-width: 0;
+}
+
+.sb-freq-star {
+  flex-shrink: 0;
+  color: #f2b84b;
+  opacity: 0.8;
+}
+
+.sb-freq-link:hover .sb-freq-star { opacity: 1; }
+
+.sb-freq-visits {
+  min-width: 18px;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 5px;
+  color: #9aa5bb;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sb-freq-link:hover .sb-freq-visits {
+  background: rgba(18, 197, 107, 0.18);
+  color: #c8f7dd;
+}
+
+.sb-freq-empty {
+  padding: 7px 2px 8px 0;
+  color: #73809a;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.sb-freq-retry {
+  display: inline-flex;
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #6ee7a8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sb-freq-retry:hover { text-decoration: underline; }
+
+@media (min-width: 1024px) {
+  .sb-collapsed .sb-freq-count { display: none; }
+}
+
+/* --------------------------------------------- release announcement --- */
+.rel-panel {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px 22px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  border-radius: 16px;
+  background: linear-gradient(100deg, #173d78 0%, #2457a0 55%, #192b48 100%);
+  padding: 20px 22px;
+  box-shadow: 0 10px 30px -18px rgba(23, 61, 120, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #eaf2ff;
+}
+
+.rel-panel-accent {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #3b82f6 0%, #12a65e 100%);
+}
+
+.rel-panel-main {
+  min-width: 0;
+  flex: 1 1 420px;
+}
+
+.rel-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+}
+
+.rel-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #9cc3ff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rel-version {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 2px 10px;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.rel-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #b9cdec;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rel-panel .rel-panel-title {
+  margin: 10px 0 0;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.rel-panel .rel-panel-desc {
+  max-width: 780px;
+  margin: 6px 0 0;
+  color: #c3d6f2;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.rel-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.rel-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  color: #dbe8fa;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rel-count b { font-size: 11.5px; font-weight: 800; }
+
+.rel-count-green { border-color: rgba(74, 222, 128, 0.4); background: rgba(34, 197, 94, 0.16); color: #86efac; }
+.rel-count-blue { border-color: rgba(147, 197, 253, 0.4); background: rgba(59, 130, 246, 0.18); color: #bfdbfe; }
+.rel-count-red { border-color: rgba(252, 165, 165, 0.4); background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+.rel-count-amber { border-color: rgba(252, 211, 77, 0.4); background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+
+.rel-panel-actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.rel-panel-actions .btn {
+  height: auto;
+  min-height: 40px;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 20px;
+}
+
+.rel-panel-actions .rel-action-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #173d78;
+}
+.rel-panel-actions .rel-action-primary:hover { background: #eef4ff; }
+
+.rel-panel-actions .rel-action-secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #eaf2ff;
+}
+.rel-panel-actions .rel-action-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+.rel-dismiss {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cfe0f7;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.rel-dismiss:hover { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+.rel-dismiss:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.rel-reopen {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  border: 1px solid #dce8f8;
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 14px;
+  color: #223047;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 32, 24, 0.04);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.rel-reopen:hover {
+  border-color: #bcd4f3;
+  background: #f8fbff;
+}
+
+.rel-reopen:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+}
+
+.rel-reopen-ico {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  background: #e8f1fd;
+  color: #1d4ed8;
+}
+
+.rel-reopen-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rel-reopen-copy b {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.rel-reopen-copy span {
+  overflow: hidden;
+  color: #6b7a94;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rel-reopen-arrow { flex-shrink: 0; color: #8496ad; }
+
+@media (max-width: 760px) {
+  .rel-panel { padding: 52px 16px 16px; }
+  .rel-panel-main { flex-basis: 100%; }
+  .rel-panel-actions {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    flex-direction: row;
+  }
+  .rel-panel-actions .btn { flex: 1 1 auto; }
+}
+
+/* --------------------------------------------- release modal + detail --- */
+.rel-modal {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 18px;
+}
+
+.rel-modal-list {
+  display: flex;
+  max-height: 58vh;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  border-right: 1px solid #e3e8f0;
+  padding-right: 8px;
+}
+
+.rel-modal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  padding: 9px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.rel-modal-item:hover { background: #f4f8f6; }
+
+.rel-modal-item-on {
+  border-color: #cfe9da;
+  background: #eef7f2;
+}
+
+.rel-modal-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(18, 166, 94, 0.25);
+}
+
+.rel-modal-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rel-modal-item-title {
+  color: #223047;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.rel-modal-item-date { color: #8496ad; font-size: 10.5px; }
+
+.rel-modal-detail { min-width: 0; }
+
+@media (max-width: 640px) {
+  .rel-modal { grid-template-columns: 1fr; gap: 12px; }
+  .rel-modal-list {
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid #e3e8f0;
+    padding: 0 0 8px;
+  }
+  .rel-modal-item { min-width: 176px; }
+}
+
+.rel-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.rel-detail-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #6b7a94;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rel-detail .rel-detail-title {
+  margin: 8px 0 0;
+  color: #0f2a4a;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.rel-detail .rel-detail-desc {
+  margin: 5px 0 0;
+  color: #5a6b82;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.rel-counts-detail { margin-top: 12px; }
+
+.rel-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.rel-section {
+  overflow: hidden;
+  border: 1px solid #e3e8f0;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.rel-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #e3e8f0;
+  background: #f8fafc;
+  padding: 9px 12px;
+  color: #46556f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rel-section-ico {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 7px;
+}
+
+.rel-section-title.rel-tone-green { color: #157a43; }
+.rel-section-title.rel-tone-green .rel-section-ico { background: #e6f5ec; }
+.rel-section-title.rel-tone-blue { color: #1d4ed8; }
+.rel-section-title.rel-tone-blue .rel-section-ico { background: #e8f1fd; }
+.rel-section-title.rel-tone-red { color: #c5302a; }
+.rel-section-title.rel-tone-red .rel-section-ico { background: #fdeaea; }
+.rel-section-title.rel-tone-amber { color: #a16207; }
+.rel-section-title.rel-tone-amber .rel-section-ico { background: #fdf3df; }
+
+.rel-section-count {
+  margin-left: auto;
+  border-radius: 999px;
+  background: #eef2f6;
+  padding: 2px 7px;
+  color: #8496ad;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.rel-module { padding: 10px 12px; }
+
+.rel-module + .rel-module { border-top: 1px dashed #e8edf4; }
+
+.rel-module-name {
+  display: block;
+  margin-bottom: 4px;
+  color: #8496ad;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rel-detail .rel-module-list {
+  margin: 0;
+  padding-left: 17px;
+  list-style: disc;
+  color: #46556f;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.rel-detail .rel-module-list li + li { margin-top: 2px; }
+
+.rel-empty {
+  margin-top: 16px;
+  border: 1px dashed #dce3ec;
+  border-radius: 11px;
+  background: #fbfcfd;
+  padding: 22px;
+  color: #8496ad;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* --------------------------------------------- release administration --- */
+.rel-admin-head { flex-wrap: wrap; }
+.rel-admin-head .card-title svg { color: #12a65e; }
+.rel-admin-head .btn { margin-left: 0; }
+
+.rel-admin-table td { vertical-align: top; }
+
+.rel-admin-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #223047;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rel-admin-title {
+  display: block;
+  color: #223047;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rel-admin-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 420px;
+  margin-top: 2px;
+  color: #8496ad;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rel-admin-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.rel-admin-counts span {
+  border-radius: 5px;
+  background: #eef2f6;
+  padding: 2px 6px;
+  color: #5b6880;
+  line-height: 1.5;
+}
+
+.rel-admin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.rel-admin-empty,
+.rel-admin-denied {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 20px;
+  text-align: center;
+}
+
+.rel-admin-empty-ico,
+.rel-admin-denied-ico {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: #eef7f2;
+  color: #12a65e;
+}
+
+.rel-admin-denied-ico { background: #fdf3df; color: #b45309; }
+
+.rel-admin-empty h2,
+.rel-admin-denied h1 {
+  color: #223047;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.rel-admin-empty p,
+.rel-admin-denied p {
+  max-width: 540px;
+  margin-top: 6px;
+  color: #6b7a94;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.rel-admin-empty .btn { margin-top: 16px; }
+
+.rel-admin-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rel-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Release notes are prose. The global form style uppercases data entry, which
+   is right for item names and codes but wrong for a sentence. */
+.rel-admin-form input,
+.rel-admin-form textarea,
+.rel-admin-form select { text-transform: none; }
+
+.rel-admin-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #e3e8f0;
+  border-radius: 9px;
+  background: #fbfcfd;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.rel-admin-check input {
+  margin-top: 2px;
+  accent-color: #12a65e;
+}
+
+.rel-admin-check span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #223047;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rel-admin-check small {
+  color: #8496ad;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.rel-admin-check input:disabled + span { opacity: 0.55; }
+
+.rel-admin-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .rel-admin-entries { grid-template-columns: 1fr; }
+}
+
+.rel-admin-entry-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rel-admin-entry-label .f-hint {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.rel-admin-entry {
+  min-height: 96px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .rel-admin-head .card-sub {
+    width: 100%;
+    margin-left: 0;
+    order: 3;
+  }
+  .rel-admin-head .btn { margin-left: auto; }
+  .rel-admin-error { flex-direction: column; align-items: flex-start; }
+}
+
+/* ==========================================================================
+   Stock filter card (Master Stock Report + E-commerce Product)
+
+   Both screens render components/StockFilterCard.jsx, so this is the one
+   place that gives them the same scope row (Company + Location + dates),
+   36px controls, section rhythm, responsive field grid and right-aligned
+   per-section Clear. Kept outside
+   the @layer components block so a later edit to .f-input / .ms-control
+   cannot silently change this card's density.
+   ========================================================================== */
+/* No overflow clipping here: the option menus of MultiSelect are absolutely
+   positioned and must be allowed to cross the section and card edges. */
+.stock-filter-card { overflow: visible; position: relative; }
+
+.stock-filter-head {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+}
+
+.stock-filter-head .card-title {
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+
+.stock-filter-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.stock-filter-card .stock-filter-reset,
+.stock-filter-card .stock-filter-search {
+  height: 34px;
+  border-radius: 8px;
+}
+
+.stock-filter-card .stock-filter-reset {
+  padding-inline: 12px;
+  color: #55647d;
+  background: #fff;
+}
+
+.stock-filter-card .stock-filter-search {
+  min-width: 104px;
+  justify-content: center;
+  padding-inline: 17px;
+}
+
+.stock-filter-body {
+  padding: 12px 14px 14px;
+  overflow: visible;
+}
+
+/* ----------------------------------------------------------- scope row --- */
+.stock-filter-scope {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(240px, 1.5fr) auto;
+  align-items: end;
+  gap: 10px 12px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #e8edf4;
+  position: relative;
+  z-index: 20;
+}
+
+.stock-filter-scope:focus-within {
+  z-index: 50;
+}
+
+.stock-filter-scope-company,
+.stock-filter-scope-location {
+  min-width: 0;
+  position: relative;
+}
+
+.stock-filter-scope-readonly {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #f8fafc;
+  color: #223047;
+}
+
+/* The date pair sits flush on the right edge on desktop and splits cleanly
+   across two equal columns on tablet viewports. */
+.stock-filter-scope-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 162px));
+  gap: 10px;
+}
+
+.stock-filter-date {
+  min-width: 0;
+}
+
+.stock-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 15px;
+  margin-bottom: 4px;
+  color: #63718a;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+
+/* 32px controls: consistent alignment across text, select, date, and multi-select controls. */
+.stock-filter-card .f-input,
+.stock-filter-card .ms-control {
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #223047;
+}
+
+.stock-filter-card .f-input {
+  height: 32px;
+  padding: 0 9px;
+}
+
+.stock-filter-card .stock-filter-tags {
+  min-height: 32px !important;
+  padding: 3px 7px !important;
+  line-height: 1.2;
+}
+
+.stock-filter-card .ms-control {
+  min-height: 32px;
+  padding: 2px 7px;
+}
+
+.stock-filter-card .ms-control-single {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 7px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.stock-filter-card .ms-input {
+  height: 24px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stock-filter-card .ms-value {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.stock-filter-card .f-input:focus,
+.stock-filter-card .ms-control:focus-within {
+  border-color: #12a65e;
+  box-shadow: 0 0 0 3px rgba(18, 166, 94, 0.13);
+}
+
+/* The ERP uppercases data-entry text globally. Filter values are names and
+   codes, so they keep their real case; placeholders are made lighter and
+   sentence-cased so they read as guidance rather than typed data. */
+.stock-filter-card input,
+.stock-filter-card select,
+.stock-filter-card textarea,
+.stock-filter-card .ms-input {
+  text-transform: none;
+}
+
+.stock-filter-card input::placeholder,
+.stock-filter-card textarea::placeholder {
+  color: #8492a8;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 1;
+  text-transform: none;
+}
+
+/* -------------------------------------------------------------- groups --- */
+.stock-filter-group {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  /* visible, not hidden: the pickers' menus open over the section edge */
+  overflow: visible;
+  border: 1px solid #e4eaf2;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.stock-filter-group:focus-within {
+  z-index: 40;
+}
+
+/* An OPEN picker menu must stay above every later section no matter where
+   focus is. The :focus-within rules above only hold while an input inside
+   keeps focus - a multi-select keeps its menu open after a pick while focus
+   has already moved on, and the section then drops back to z-index 1 where
+   the NEXT section (same z, later in the DOM) paints over the menu. :has()
+   keys off the menu element itself, which exists exactly while it is open,
+   so the layering no longer depends on focus at all. */
+.stock-filter-group:has(.ms-menu) {
+  z-index: 60;
+}
+
+.stock-filter-field:has(.ms-menu) {
+  z-index: 70;
+}
+
+.stock-filter-scope:has(.ms-menu) {
+  z-index: 80;
+}
+
+.stock-filter-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 5px 5px 0 0;
+}
+
+.stock-filter-group-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 4px;
+}
+
+.stock-filter-group-title {
+  color: #34425a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.stock-filter-head-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid #dbe3ee;
+  border-radius: 4px;
+  background: #fff;
+  color: #55647d;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stock-filter-head-clear:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.stock-filter-fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #6b7a94;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.stock-filter-fold:hover {
+  border-color: #dbe3ee;
+  background: #fff;
+  color: #223047;
+}
+
+.stock-filter-fold:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(18, 166, 94, 0.28);
+}
+
+.stock-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding: 10px 12px 12px;
+  overflow: visible;
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .stock-filter-cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stock-filter-cols-4,
+  .stock-filter-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stock-filter-field-range { grid-column: span 1; }
+}
+
+@media (min-width: 1024px) {
+  .stock-filter-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .stock-filter-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stock-filter-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.stock-filter-field { min-width: 0; position: relative; }
+.stock-filter-field:focus-within { z-index: 45; }
+.stock-filter-field-wide { grid-column: span 1; }
+.stock-filter-cols-3 .stock-filter-field-range { grid-column: span 1; }
+.stock-filter-field-range { grid-column: span 2; }
+
+/* The Clear sits in the header row now; keeping class for backwards compatibility */
+.stock-filter-group-foot {
+  display: none;
+}
+
+.stock-filter-card .stock-filter-clear {
+  height: 26px;
+  padding-inline: 8px;
+  border-color: #e4eaf2;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #55647d;
+  font-size: 11px;
+}
+
+.stock-filter-card .stock-filter-clear:hover {
+  border-color: #cfd9e6;
+  background: #f2f6fa;
+}
+
+.stock-filter-hint {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px dashed #dbe3ee;
+  border-radius: 8px;
+  background: #fbfcfe;
+  color: #5c6a82;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* The action bar at the bottom of the card. E-commerce Product draws its
+   Barcode Pattern Search here, directly under that section, so the pattern is
+   searched from where it is typed. Right-aligned and wrapping on narrow
+   screens, the same rhythm as the header's Reset / Search pair. */
+.stock-filter-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8edf4;
+}
+
+.stock-filter-card .stock-filter-footer-search {
+  height: 34px;
+  min-width: 132px;
+  justify-content: center;
+  padding-inline: 18px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .stock-filter-card .stock-filter-footer-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+.stock-filter-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  /* width/style only - the tone class supplies the border colour */
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1023px) {
+  .stock-filter-scope {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stock-filter-scope-dates {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .stock-filter-head {
+    padding: 10px 12px;
+  }
+  .stock-filter-head-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .stock-filter-body { padding: 12px; }
+  .stock-filter-scope { grid-template-columns: minmax(0, 1fr); }
+  .stock-filter-scope-dates { grid-template-columns: minmax(0, 1fr); }
+  .stock-filter-fields { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .stock-filter-field-wide,
+  .stock-filter-field-range { grid-column: span 1; }
+}
+
+/* ==========================================================================
+   TEMPLE FABRICS POS TILL  -  .ptv scope
+   Presentation only. Used by components/PosTill.jsx and nothing else, so it
+   cannot change any other screen. Declared after the @layer blocks on
+   purpose: it must win over .f-input / .ms-control inside the till.
+   Compact pass: smaller type, tighter gaps, 6-10px radii, same green /
+   cream / gold palette.
+   ========================================================================== */
+.ptv {
+  --ptv-green: #0a5c43;
+  --ptv-green-d: #064432;
+  --ptv-green-dd: #03281e;
+  --ptv-gold: #c9962f;
+  --ptv-gold-d: #a8761a;
+  --ptv-cream: #f6f1e7;
+  --ptv-card: #fffdf8;
+  --ptv-line: #eadfc8;
+  --ptv-ink: #1d1d18;
+  --ptv-r: 8px;          /* controls */
+  --ptv-r-lg: 10px;      /* cards */
+  --ptv-ease: cubic-bezier(.4, 0, .2, 1);
+  --ptv-rail: 56px;      /* collapsed sidebar */
+  --ptv-rail-open: 208px;
+  background: var(--ptv-cream);
+  color: var(--ptv-ink);
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+.ptv button:disabled { cursor: not-allowed; }
+.ptv button, .ptv select, .ptv input { transition: background-color .15s var(--ptv-ease), border-color .15s var(--ptv-ease), box-shadow .15s var(--ptv-ease), color .15s var(--ptv-ease), filter .15s var(--ptv-ease), opacity .15s var(--ptv-ease); }
+
+/* ---------- sidebar : icon rail, opens on hover ---------- */
+.ptv-rail { position: relative; flex: none; width: var(--ptv-rail); z-index: 45; }
+.ptv-side {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: var(--ptv-rail);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: width .24s var(--ptv-ease), box-shadow .24s var(--ptv-ease);
+  background:
+    radial-gradient(120% 55% at 20% 100%, rgba(224,178,76,.55) 0%, rgba(224,178,76,0) 60%),
+    radial-gradient(90% 40% at 90% 92%, rgba(18,120,84,.9) 0%, rgba(18,120,84,0) 70%),
+    linear-gradient(180deg, #0b6046 0%, #07503a 45%, #043325 75%, #04281d 100%);
+}
+.ptv-side:hover, .ptv-side:focus-within {
+  width: var(--ptv-rail-open);
+  box-shadow: 10px 0 28px rgba(3, 40, 30, .28);
+}
+.ptv-side::after {            /* soft silk folds along the foot of the rail */
+  content: "";
+  position: absolute; left: -30%; right: -30%; bottom: -8%; height: 34%;
+  background:
+    repeating-linear-gradient(162deg, rgba(255,226,150,.0) 0 14px, rgba(255,226,150,.16) 15px 17px, rgba(255,226,150,0) 18px 34px);
+  transform: skewY(-9deg);
+  pointer-events: none;
+}
+.ptv-side > * { position: relative; z-index: 1; }
+.ptv-brand {
+  display: flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 0 0 11px; flex: none; white-space: nowrap;
+}
+.ptv-logo {
+  display: block; flex: none; width: 34px; height: 34px; border-radius: 9999px; overflow: hidden;
+  transition: width .24s var(--ptv-ease), height .24s var(--ptv-ease);
+}
+.ptv-side:hover .ptv-logo, .ptv-side:focus-within .ptv-logo, .ptv-side-open .ptv-logo { width: 40px; height: 40px; }
+.ptv-brand-name {
+  min-width: 0; padding-right: 10px; overflow: hidden; text-overflow: ellipsis;
+  font-size: 14px; font-weight: 700; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: #fff;
+  white-space: normal;
+}
+.ptv-nav-list { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; }
+.ptv-nav {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; height: 36px; padding: 0 0 0 11px; border-radius: var(--ptv-r);
+  color: #eaf5ef; font-size: 12.5px; font-weight: 500; text-align: left; white-space: nowrap;
+  transition: background-color .15s var(--ptv-ease);
+}
+.ptv-nav > svg { flex: none; }
+.ptv-nav:hover { background: rgba(255,255,255,.1); }
+.ptv-nav-on {
+  background: linear-gradient(180deg, #fbf0d2, #f3e2b2);
+  color: #1d1d18; box-shadow: 0 2px 8px rgba(0,0,0,.16);
+}
+.ptv-nav-on:hover { background: linear-gradient(180deg, #fbf0d2, #f3e2b2); }
+/* labels / name / footer only exist while the rail is open */
+.ptv-fade { opacity: 0; transition: opacity .16s var(--ptv-ease); pointer-events: none; }
+.ptv-side:hover .ptv-fade, .ptv-side:focus-within .ptv-fade, .ptv-side-open .ptv-fade { opacity: 1; transition-delay: .08s; pointer-events: auto; }
+.ptv-brand-name { max-width: 0; }
+.ptv-side:hover .ptv-brand-name, .ptv-side:focus-within .ptv-brand-name, .ptv-side-open .ptv-brand-name { max-width: 140px; }
+.ptv-side-foot { margin-top: auto; padding: 0 14px 14px; white-space: nowrap; }
+.ptv-side-foot-name { font-size: 13px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+.ptv-side-foot-sub { font-size: 11px; color: rgba(255,255,255,.78); }
+
+/* mobile drawer (below lg) - a toggle in the top bar instead of hover */
+.ptv-drawer { position: fixed; inset: 0; z-index: 60; display: flex; }
+.ptv-drawer-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); animation: ptv-fade-in .2s var(--ptv-ease); }
+.ptv-side-open { position: relative; width: 232px; max-width: 82vw; box-shadow: 10px 0 28px rgba(0,0,0,.3); animation: ptv-slide-in .22s var(--ptv-ease); }
+.ptv-side-open .ptv-fade { opacity: 1; pointer-events: auto; }
+@keyframes ptv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ptv-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+
+/* ---------- top bar ---------- */
+.ptv-top { background: rgba(255,253,248,.92); border-bottom: 1px solid var(--ptv-line); }
+.ptv-select {
+  height: 32px; border-radius: var(--ptv-r); border: 1px solid var(--ptv-line);
+  background: #fffdf8; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--ptv-ink);
+  outline: none; box-shadow: 0 1px 2px rgba(60,45,10,.04);
+}
+.ptv-select:hover:not(:disabled) { border-color: #d8c89f; }
+.ptv-select:focus { border-color: var(--ptv-green); box-shadow: 0 0 0 3px rgba(10,92,67,.13); }
+.ptv-select:disabled { background: #f1ece0; color: #6d6d60; cursor: not-allowed; }
+.ptv-online {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border-radius: 6px; background: #dcefe3; color: #0a5c43; font-weight: 600; font-size: 11.5px;
+}
+.ptv-online i { width: 8px; height: 8px; border-radius: 9999px; background: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,.2); }
+.ptv-offline { background: #fde4e1; color: #b3261e; }
+.ptv-offline i { background: #dc2626; box-shadow: 0 0 0 2px rgba(220,38,38,.2); }
+.ptv-round {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--ptv-r); color: #33332b;
+  background: #fffdf8; border: 1px solid var(--ptv-line);
+}
+.ptv-round:hover { background: #f3ecda; }
+.ptv-round-on { background: var(--ptv-green); color: #fff; border-color: var(--ptv-green); }
+.ptv-round-on:hover { background: var(--ptv-green-d); }
+.ptv-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+  border-radius: 6px; background: #f1ead8; font-size: 11.5px; font-weight: 500; color: #33332b;
+}
+.ptv-chip-btn { background: var(--ptv-green); color: #fff; }
+.ptv-chip-btn:hover { background: var(--ptv-green-d); }
+.ptv-top .relative > button.relative { color: #33332b; }   /* NotificationBell tint */
+
+/* ---------- banner ---------- */
+.ptv-banner {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 8px 14px; border-radius: var(--ptv-r-lg); overflow: hidden;
+  border: 1px solid #e6d6a8;
+  /* gold silk picture (erpIMG/pos-banner.png, set from PosTill.jsx); the old gradient stays as the fallback */
+  background:
+    var(--ptv-banner-img, linear-gradient(100deg, #fcf8ee 0%, #f7efd9 34%, #e9cf8c 58%, #cf9f43 76%, #f4e0a2 90%, #e8c46f 100%)) center / cover no-repeat,
+    #f7efd9;
+  box-shadow: 0 3px 10px rgba(120,90,20,.1);
+}
+.ptv-banner-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: var(--ptv-r); color: #1d1d18;
+  border: 1.5px solid rgba(29,29,24,.7);
+}
+
+/* ---------- toolbar pills ---------- */
+.ptv-date {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px;
+  border-radius: var(--ptv-r); color: #fff; font-weight: 500; font-size: 12px; white-space: nowrap;
+  background: linear-gradient(180deg, #0c6a4d, #07523b); box-shadow: 0 2px 6px rgba(7,82,59,.24);
+}
+.ptv-date input {
+  background: transparent; color: #fff; font-weight: 500; font-size: 12px; outline: none; border: 0;
+  color-scheme: dark; min-width: 104px;
+}
+.ptv-date input:disabled { cursor: not-allowed; }
+.ptv-pill {
+  border-radius: var(--ptv-r); background: #fffdf8; border: 1px solid var(--ptv-line);
+  box-shadow: 0 1px 2px rgba(60,45,10,.05);
+  transition: border-color .15s var(--ptv-ease), box-shadow .15s var(--ptv-ease);
+}
+.ptv-pill:hover { border-color: #d8c89f; }
+.ptv-pill:focus-within { border-color: var(--ptv-green); box-shadow: 0 0 0 3px rgba(10,92,67,.13); }
+.ptv-ms .ms-control {
+  min-height: 32px; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding-left: 8px; font-weight: 500;
+}
+.ptv-ms .ms-control .ms-value { font-size: 12px; font-weight: 500; }
+.ptv-ms .ms-input { font-size: 12px; }
+.ptv-gold-btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px;
+  border-radius: var(--ptv-r); font-weight: 600; font-size: 12px; color: #2a2417; white-space: nowrap;
+  background: linear-gradient(180deg, #fbefcb, #f2dca1); border: 1px solid #e7cf91;
+  box-shadow: 0 1px 4px rgba(150,110,20,.15);
+}
+.ptv-gold-btn:hover { filter: brightness(1.04); }
+.ptv-pay { height: 34px; border-radius: var(--ptv-r); font-size: 12px; }
+.ptv-row1 .ptv-select { height: 34px; }
+.ptv-scan {
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 12px;
+  border-radius: var(--ptv-r); background: #fffdf8; border: 1px solid var(--ptv-line); color: #4a4a42;
+  box-shadow: 0 1px 2px rgba(60,45,10,.05);
+  transition: border-color .15s var(--ptv-ease), box-shadow .15s var(--ptv-ease);
+}
+.ptv-scan:hover { border-color: #d8c89f; }
+.ptv-scan:focus-within { border-color: var(--ptv-green); box-shadow: 0 0 0 3px rgba(10,92,67,.13); }
+.ptv-scan input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 13px; color: var(--ptv-ink); }
+.ptv-scan input::placeholder { color: #8c8c7d; }
+.ptv-scan kbd {
+  font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+  border: 1px solid #1d1d18; color: #1d1d18; background: #fff;
+}
+.ptv-rose-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px;
+  border-radius: var(--ptv-r); color: #fff; font-weight: 600; font-size: 12.5px; white-space: nowrap;
+  background: linear-gradient(180deg, #fb5a74, #ec3459); box-shadow: 0 2px 8px rgba(236,52,89,.26);
+}
+.ptv-rose-btn:hover:not(:disabled) { filter: brightness(1.05); }
+.ptv-rose-btn:disabled { opacity: .55; box-shadow: none; }
+.ptv-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #1d1d18; }
+.ptv-check input { width: 16px; height: 16px; accent-color: var(--ptv-green); border-radius: 4px; }
+
+/* ---------- walk-in / customer picker ---------- */
+.ptv-cs { position: relative; }
+.ptv-cs-control {
+  display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px 0 9px; cursor: pointer;
+}
+.ptv-cs-disabled { cursor: not-allowed; opacity: .65; }
+.ptv-cs-ic { flex: none; display: inline-flex; color: #8c7a45; }
+.ptv-cs-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--ptv-ink); }
+.ptv-cs-ph { color: #8c8c7d; font-weight: 400; }
+.ptv-cs-input { flex: 1; min-width: 0; height: 28px; border: 0; outline: none; background: transparent; font-size: 12px; color: var(--ptv-ink); }
+.ptv-cs-input::placeholder { color: #8c8c7d; }
+.ptv-cs-input-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ptv-cs-clear {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: 5px; color: #8c8c7d;
+}
+.ptv-cs-clear:hover { background: #f1ece0; color: #b3261e; }
+.ptv-cs-chev { flex: none; display: inline-flex; color: #8c8c7d; transition: transform .2s var(--ptv-ease); }
+.ptv-cs-open .ptv-cs-chev { transform: rotate(180deg); }
+.ptv-cs-menu {
+  position: absolute; left: -1px; top: calc(100% + 5px); z-index: 80;
+  width: calc(100% + 2px); min-width: 250px; max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--ptv-line); border-radius: var(--ptv-r); background: #fffdf8; padding: 3px;
+  box-shadow: 0 10px 26px rgba(60,45,10,.18);
+  animation: ptv-menu-in .14s var(--ptv-ease);
+}
+@keyframes ptv-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.ptv-cs-opt {
+  display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px;
+  font-size: 12px; color: #26261f; cursor: pointer; transition: background-color .1s var(--ptv-ease);
+}
+.ptv-cs-opt-hi { background: #f7f1e1; }
+.ptv-cs-opt-on { background: #eaf4ee; color: var(--ptv-green); font-weight: 600; }
+.ptv-cs-opt-add { color: var(--ptv-green); font-weight: 600; }
+.ptv-cs-empty { padding: 10px; text-align: center; font-size: 12px; color: #7a7a6c; }
+
+/* ---------- cards ---------- */
+.ptv-card {
+  background: var(--ptv-card); border: 1px solid var(--ptv-line); border-radius: var(--ptv-r-lg);
+  box-shadow: 0 2px 10px rgba(80,60,10,.06);
+}
+.ptv-pcard { overflow: hidden; }
+.ptv-thumb {
+  position: relative; display: block; flex: 1 0 auto; width: 100%; aspect-ratio: 5 / 4; min-height: 150px; overflow: hidden;
+  border: 0; border-bottom: 1px solid var(--ptv-line); background: #f3ecda; cursor: zoom-in;
+}
+/* the image fills whatever height the row gives the card, so no empty gap opens above Add to Bill */
+.ptv-thumb > span { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; min-width: 0 !important; border-radius: 0 !important; }
+.ptv-thumb img { width: 100% !important; height: 100% !important; min-width: 0 !important; border-radius: 0 !important; }
+.ptv-thumb img { object-fit: cover; transition: transform .3s var(--ptv-ease); }
+.ptv-thumb:hover img { transform: scale(1.03); }
+.ptv-pinfo { flex: none; padding: 9px 12px 0; }
+.ptv-pname { font-size: 13.5px; font-weight: 600; line-height: 1.25; color: #1d1d18; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ptv-psku { margin-top: 2px; font-size: 11.5px; font-weight: 500; color: #6d6d60; overflow-wrap: anywhere; }
+.ptv-pdesc { margin-top: 3px; font-size: 11px; line-height: 1.3; text-transform: uppercase; color: #4a4a42; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ptv-tag {
+  display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 5px;
+  background: #e5dcf7; color: #5b3fb0; font-size: 10px; font-weight: 700; letter-spacing: .04em;
+}
+.ptv-kv { flex: none; margin: 6px 12px 0; }
+.ptv-kv > div {
+  display: flex; align-items: center; padding: 5px 0; border-bottom: 1px solid #efe6d1; font-size: 12px;
+}
+.ptv-kv dt { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #3d3d33; margin-right: 6px; }
+.ptv-kv dd { margin-left: auto; color: #26261f; font-weight: 500; }
+.ptv-kv dt + dd { margin-left: 0; margin-right: auto; }
+.ptv-kv > div > dt.ml-3 + dd, .ptv-kv > div > dt.ml-4 + dd { margin-left: auto; margin-right: 0; }
+.ptv-kv-closing { background: #fbeec2; border: 1px solid #f0dc94 !important; border-radius: 6px; margin-top: 6px; padding: 5px 8px !important; }
+.ptv-kv-closing dt { color: #3a2f0c; }
+.ptv-kv-closing dd { font-weight: 700; color: #3a2f0c; }
+.ptv-qtybox {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 8px 12px 0; padding: 5px 8px; border-radius: var(--ptv-r); border: 1px solid var(--ptv-line); background: #fff;
+  font-size: 12px; font-weight: 600;
+}
+.ptv-stepper { display: inline-flex; align-items: center; gap: 3px; padding: 2px; border-radius: 7px; background: #f1ecdf; }
+.ptv-stepper button {
+  width: 26px; height: 26px; border-radius: 6px; background: #fff; font-size: 16px; font-weight: 600; line-height: 1;
+  border: 1px solid var(--ptv-line); color: #1d1d18;
+}
+.ptv-stepper button:hover:not(:disabled) { background: #f3ecda; }
+.ptv-stepper button:disabled { opacity: .4; }
+.ptv-stepper b { min-width: 32px; text-align: center; font-size: 13.5px; font-weight: 600; }
+.ptv-empty-ic {
+  display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  border-radius: 9999px; background: #f1ecdf; color: #8c8c7d;
+}
+.ptv-green-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px;
+  border-radius: var(--ptv-r); color: #fff; font-weight: 600; font-size: 13px;
+  background: linear-gradient(180deg, #0c6a4d, #07523b); box-shadow: 0 2px 8px rgba(7,82,59,.24);
+}
+.ptv-green-btn:hover { filter: brightness(1.08); }
+
+/* ---------- bill table ---------- */
+.ptv-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 11.5px; }
+.ptv-table thead th {
+  padding: 7px 4px; font-size: 10.5px; font-weight: 600; color: #3d3d33; text-align: center;
+  line-height: 1.15; background: #f6f1e3; border-bottom: 1px solid var(--ptv-line); white-space: normal;
+}
+.ptv-table thead th:first-child { border-top-left-radius: 6px; }
+.ptv-table thead th:last-child { border-top-right-radius: 6px; }
+.ptv-table tbody td { padding: 6px 4px; border-bottom: 1px solid #f0e8d6; vertical-align: middle; color: #26261f; }
+.ptv-table tbody tr { background: #fffdf8; transition: background-color .12s var(--ptv-ease); }
+.ptv-table tbody tr:hover { background: #faf4e2; }
+.ptv-row-on { background: #fbf0cf !important; box-shadow: inset 3px 0 0 var(--ptv-gold); }
+.ptv-row-return { background: #fff1f0; }
+.ptv-noitems { padding: 18px 0 !important; text-align: center; color: #8c8c7d; font-weight: 500; }
+.ptv-qty { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 7px; border: 1px solid #d9e6dd; background: #fff; }
+.ptv-qty button {
+  width: 22px; height: 22px; border-radius: 5px; font-size: 14px; font-weight: 600; line-height: 1;
+  color: #0a5c43; background: #eaf4ee;
+}
+.ptv-qty button:hover:not(:disabled) { background: #d6eadf; }
+.ptv-qty button:disabled { opacity: .4; }
+.ptv-qty input {
+  width: 38px; height: 22px; text-align: center; font-size: 12px; font-weight: 600; background: transparent;
+  border: 0; outline: none; -moz-appearance: textfield;
+}
+.ptv-qty input::-webkit-outer-spin-button, .ptv-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ptv-qty input:disabled { color: #6d6d60; cursor: not-allowed; }
+.ptv-qty .ptv-qty-over { background: #fffbeb; color: #92400e; border-radius: 4px; }
+.ptv-closing-chip {
+  padding: 1px 8px; border-radius: 5px; background: #fbeec2; color: #5a4608; font-size: 9.5px; font-weight: 600; letter-spacing: .02em;
+  white-space: nowrap;
+}
+.ptv-cell-input {
+  width: 52px; height: 26px; border-radius: 6px; border: 1px solid var(--ptv-line); background: #fff;
+  text-align: center; font-size: 12px; font-weight: 500; outline: none;
+}
+.ptv-cell-input:hover:not(:disabled) { border-color: #d8c89f; }
+.ptv-cell-input:focus { border-color: var(--ptv-green); box-shadow: 0 0 0 3px rgba(10,92,67,.12); }
+.ptv-cell-input:disabled { background: #f1ece0; color: #6d6d60; cursor: not-allowed; }
+.ptv-cell-select {
+  height: 26px; min-width: 74px; border-radius: 6px; border: 1px solid var(--ptv-line); background: #fff;
+  padding: 0 4px; font-size: 11px; font-weight: 500; outline: none;
+}
+.ptv-del {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  border-radius: 6px; background: #fdeeed; color: #c5302a; border: 1px solid #f8cfcc;
+}
+.ptv-del:hover { background: #fbdedc; }
+.ptv-mini {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px;
+}
+.ptv-mini-minus { color: #c5302a; background: #fdeeed; }
+.ptv-mini-plus { color: #16803c; background: #e3f3e8; }
+.ptv-table input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--ptv-green); }
+.ptv-add-more {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px 16px; text-align: center;
+}
+.ptv-cart-ic {
+  display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin-bottom: 2px;
+  border-radius: 9999px; color: #0a5c43;
+  background: radial-gradient(circle at 50% 50%, #e3f1e8 0%, #eef6ef 70%, rgba(238,246,239,0) 100%);
+}
+
+/* ---------- bill items: fixed box, internal scroll ---------- */
+.ptv-bill-cell { position: relative; min-width: 0; }
+.ptv-bill { display: flex; flex-direction: column; max-height: 70vh; }
+.ptv-bill-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* scrolling works with wheel / touch / keys; the bar itself is hidden */
+.ptv-bill-scroll, .ptv-pcard, .ptv-rcol { scrollbar-width: none; -ms-overflow-style: none; }
+.ptv-bill-scroll::-webkit-scrollbar, .ptv-pcard::-webkit-scrollbar, .ptv-rcol::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* from lg up the row is as tall as the product card / right column; the bill box fills it and scrolls */
+@media (min-width: 1024px) {
+  .ptv-bill-cell { min-height: 360px; }
+  .ptv-bill { position: absolute; inset: 0; max-height: none; }
+}
+.ptv-bill-head { position: sticky; top: 0; z-index: 3; height: 40px; padding-top: 6px; background: var(--ptv-card); }
+.ptv-bill .ptv-table thead th { position: sticky; top: 40px; z-index: 2; }
+
+/* xl and up: the work area stretches to fill spare screen height but never gets shorter than the
+   side boxes, so Customer / Bill Summary / product card always show in full (they never scroll inside).
+   Only the bill table scrolls; if the window is shorter than the side boxes the page scrolls as before. */
+@media (min-width: 1280px) {
+  .ptv-body { display: flex; flex-direction: column; }
+  .ptv-body > * { flex: none; }
+  .ptv-body > .ptv-grid { flex: 1 0 auto; }
+  .ptv-thumb { flex: 1 1 auto; aspect-ratio: auto; min-height: 120px; }
+}
+
+/* ---------- bill summary ---------- */
+.ptv-sum { border: 1px solid #efe6d1; border-radius: var(--ptv-r); padding: 2px 10px; background: #fff; }
+.ptv-sum > div { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; font-size: 12px; }
+.ptv-sum span { color: #26261f; font-weight: 400; }
+.ptv-sum b { font-weight: 600; }
+.ptv-sum em {
+  font-style: normal; font-weight: 600; font-size: 10.5px; padding: 2px 8px; border-radius: 5px;
+  background: #fbd9d6; color: #b3261e;
+}
+.ptv-total {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 4px 4px 4px 12px;
+  border-radius: var(--ptv-r); background: #eceae0; font-size: 14px; font-weight: 600;
+}
+.ptv-total b {
+  padding: 5px 12px; border-radius: 6px; color: #fff; font-size: 19px; font-weight: 700; letter-spacing: .01em;
+  background: linear-gradient(180deg, #0c6a4d, #064432);
+}
+.ptv-gold-wide {
+  display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: var(--ptv-r);
+  color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 1px rgba(90,60,0,.3);
+  background: linear-gradient(180deg, #d9a437, #b9801c); box-shadow: 0 3px 10px rgba(185,128,28,.28);
+}
+.ptv-gold-wide:hover { filter: brightness(1.06); }
+.ptv-soft-green, .ptv-soft-grey, .ptv-soft-rose {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: var(--ptv-r);
+  font-size: 12.5px; font-weight: 600;
+}
+.ptv-soft-green { background: #d9efe2; color: #0a5c43; border: 1px solid #c3e2cf; }
+.ptv-soft-grey { background: #ecebe6; color: #33332b; border: 1px solid #deddd5; }
+.ptv-soft-rose { background: #fde0e0; color: #c2272d; border: 1px solid #f9c9ca; }
+.ptv-soft-green:hover:not(:disabled), .ptv-soft-grey:hover:not(:disabled), .ptv-soft-rose:hover { filter: brightness(.97); }
+/* the loyalty panel keeps its own markup; it just reads left to right inside the narrow card */
+.ptv-loyalty:empty { display: none; }
+.ptv-loyalty > div { text-align: left !important; font-size: 11.5px; padding: 8px 10px; border-radius: var(--ptv-r); background: #fff; border: 1px solid #efe6d1; }
+.ptv-loyalty .justify-end { justify-content: flex-start; }
+.ptv-loyalty .f-input { border-radius: 6px; }
+
+/* ---------- customer card under the bill summary ---------- */
+/* the Customer card and the Bill Summary read as one panel */
+.ptv-cinfo { border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
+.ptv-sumcard { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.ptv-cinfo-code {
+  margin-left: auto; padding: 1px 7px; border-radius: 5px; background: #f1ecdf; color: #6d6d60;
+  font-size: 10.5px; font-weight: 600;
+}
+.ptv-cinfo dl { border: 1px solid #efe6d1; border-radius: var(--ptv-r); background: #fff; padding: 1px 10px; }
+.ptv-cinfo dl > div { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px solid #f3ecd9; font-size: 12px; }
+.ptv-cinfo dl > div:last-child { border-bottom: 0; }
+.ptv-cinfo dt { flex: none; width: 44px; font-weight: 600; color: #6d6d60; }
+.ptv-cinfo dd { flex: 1; min-width: 0; text-align: right; color: #26261f; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- bottom strip ---------- */
+.ptv-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px;
+  background: rgba(255,253,248,.96); border-top: 1px solid var(--ptv-line);
+  box-shadow: 0 -4px 14px rgba(80,60,10,.05);
+}
+.ptv-stat { display: flex; align-items: center; gap: 7px; color: #c28a24; }
+.ptv-stat > div { display: flex; flex-direction: column; line-height: 1.15; color: var(--ptv-ink); }
+.ptv-stat small, .ptv-foot-field small, .ptv-ship small { font-size: 9.5px; font-weight: 600; color: #4a4a42; letter-spacing: .02em; }
+.ptv-stat b { font-size: 14px; font-weight: 700; }
+.ptv-stat i { font-style: normal; font-size: 9px; font-weight: 700; padding: 1px 6px; margin-top: 2px; border-radius: 4px; background: #fbd9d6; color: #b3261e; width: fit-content; }
+.ptv-sep { width: 1px; align-self: stretch; background: var(--ptv-line); min-height: 30px; }
+.ptv-foot-field { display: flex; flex-direction: column; gap: 2px; }
+.ptv-foot-input {
+  height: 28px; width: 140px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--ptv-line);
+  background: #fff; font-size: 12px; outline: none;
+}
+.ptv-foot-input:hover:not(:disabled) { border-color: #d8c89f; }
+.ptv-foot-input:focus, .ptv-foot-input:focus-within { border-color: var(--ptv-green); box-shadow: 0 0 0 3px rgba(10,92,67,.12); }
+.ptv-foot-input:disabled { background: #f1ece0; cursor: not-allowed; }
+.ptv-ship { display: flex; align-items: center; gap: 7px; color: #6d6d60; margin-left: auto; text-align: left; }
+.ptv-ship > div { display: flex; flex-direction: column; line-height: 1.15; }
+.ptv-ship b { font-size: 14px; font-weight: 700; color: var(--ptv-ink); }
+.ptv-ship:hover b { color: var(--ptv-green); }
+
+/* dialogs opened from the till keep their own look; only the base font is aligned */
+.ptv .flash { border-radius: var(--ptv-r); font-size: 12.5px; }
+
+/* the app upper-cases most text globally; the till keeps its own casing */
+.ptv, .ptv * { text-transform: none; letter-spacing: normal; }
+.ptv .uppercase { text-transform: uppercase; }
+.ptv .tracking-wide { letter-spacing: .025em; }
+.ptv-brand-name { text-transform: uppercase; letter-spacing: .02em; }
+.ptv-pdesc { text-transform: uppercase; }
+.ptv *::placeholder { text-transform: none; }
+
+.ptv-table tbody td:nth-child(4) { min-width: 165px; }
+@media (min-width: 1536px) { .ptv-table { min-width: 0; } }
+
+@media (max-width: 1535px) {
+  .ptv-foot { gap: 6px 14px; padding: 5px 12px; flex-wrap: nowrap; overflow-x: auto; }
+  .ptv-stat > svg, .ptv-ship > svg { display: none; }
+  .ptv-stat i, .ptv-stat span { display: none; }
+  .ptv-foot-input { width: 108px; height: 26px; }
+  .ptv-foot > * { flex: none; }
+  .ptv-lbl { display: none; }
+}
+@media (max-width: 1023px) {
+  .ptv-banner { min-height: 48px; }
+  .ptv-cs-menu { min-width: min(280px, 86vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptv *, .ptv *::before, .ptv *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+/* Short windows (laptops, ~1366x650): the three boxes are tightened so they fit next to a window-height
+   bill table. The banner keeps its normal look; only spacing inside the side boxes shrinks. */
+@media (min-width: 1280px) and (max-height: 910px) {
+  .ptv-body { padding-top: 6px; padding-bottom: 6px; }
+  .ptv-row1, .ptv-body > div.relative.z-30 { margin-top: 6px !important; }
+  .ptv-grid { margin-top: 6px !important; }
+  .ptv-banner { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+  .ptv-banner-ic { width: 32px; height: 32px; }
+  /* product card */
+  .ptv-thumb { min-height: 72px; }
+  .ptv-pinfo { padding: 6px 10px 0; }
+  .ptv-pname { font-size: 13px; }
+  .ptv-psku, .ptv-pdesc { margin-top: 1px; }
+  .ptv-tag { margin-top: 4px; }
+  .ptv-kv { margin: 3px 10px 0; }
+  .ptv-kv > div { padding: 3px 0; }
+  .ptv-kv-closing { margin-top: 4px; padding: 3px 8px !important; }
+  .ptv-qtybox { margin: 5px 10px 0; padding: 3px 8px; }
+  .ptv-stepper button { width: 24px; height: 24px; }
+  .ptv-pcard .ptv-green-btn { height: 32px; margin: 6px 10px 8px !important; width: calc(100% - 20px) !important; }
+  /* customer card: 2 x 2 */
+  .ptv-cinfo { padding: 5px 10px 6px !important; }
+  .ptv-cinfo h2 { margin-bottom: 3px !important; font-size: 13px !important; }
+  .ptv-cinfo dl { display: grid; grid-template-columns: 1fr 1fr; padding: 0 8px; }
+  .ptv-cinfo dl > div { flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 0; border-bottom: 1px solid #f3ecd9; min-width: 0; }
+  .ptv-cinfo dl > div:nth-last-child(-n+2):nth-child(odd), .ptv-cinfo dl > div:last-child { border-bottom: 0; }
+  .ptv-cinfo dt { width: auto; font-size: 10px; line-height: 1.2; }
+  .ptv-cinfo dd { width: 100%; text-align: left; font-size: 11.5px; line-height: 1.25; }
+  /* bill summary */
+  .ptv-sumcard { padding: 5px 10px 7px !important; }
+  .ptv-sumcard h2 { margin-bottom: 3px !important; font-size: 13px !important; }
+  .ptv-sum { padding: 0 10px; }
+  .ptv-sum > div { padding: 2px 0; font-size: 11.5px; line-height: 1.2; }
+  .ptv-sum em { padding: 0 7px; line-height: 1.5; }
+  .ptv-total { margin-top: 4px; padding: 2px 2px 2px 10px; font-size: 13px; }
+  .ptv-total b { padding: 2px 10px; font-size: 16px; }
+  .ptv-sumcard .ptv-gold-wide { height: 30px; margin-top: 5px; font-size: 14px; }
+  .ptv-sumcard .ptv-loyalty { margin-top: 5px; }
+  .ptv-sumcard .grid { gap: 5px; }
+  .ptv-sumcard > .grid { margin-top: 5px; padding-top: 0; }
+  .ptv-sumcard .ptv-soft-green, .ptv-sumcard .ptv-soft-grey, .ptv-sumcard .ptv-soft-rose, .ptv-sumcard .ptv-green-btn { height: 27px; font-size: 12px; }
+  .ptv-sumcard .ptv-green-btn { white-space: nowrap; font-size: 11.5px; padding: 0 4px !important; gap: 4px; }
+  .ptv-sumcard .ptv-green-btn svg { display: none; }
+}
+
+/* The Bill Summary card is as tall as its row. Instead of leaving a blank strip under the buttons,
+   the rows and buttons grow a little (capped) and any remainder is shared between the sections. */
+@media (min-width: 1280px) {
+  .ptv-sumcard { justify-content: space-between; }
+  .ptv-sumcard .ptv-sum { flex: 1 1 auto; max-height: 210px; display: flex; flex-direction: column; justify-content: space-around; }
+  .ptv-sumcard .ptv-sum > div { flex: 1 1 auto; align-items: center; }
+  .ptv-sumcard .ptv-gold-wide { flex: 1 0 auto; max-height: 40px; min-height: 30px; }
+  .ptv-sumcard > .grid { flex: 1 0 auto; max-height: 34px; grid-auto-rows: 1fr; }
+  .ptv-sumcard > .grid > * { height: auto; min-height: 26px; }
+  .ptv-sumcard .ptv-total { flex: none; }
+}
+
+/* Customer card: a little more room inside (windows taller than 700px); very short windows keep the tight spacing */
+@media (min-width: 1280px) {
+  .ptv-cinfo { padding: 9px 12px 10px !important; }
+  .ptv-cinfo h2 { margin-bottom: 6px !important; }
+  .ptv-cinfo dl { padding: 2px 10px; }
+  .ptv-cinfo dl > div { padding-top: 4px; padding-bottom: 4px; }
+}
+@media (min-width: 1280px) and (max-height: 700px) {
+  .ptv-cinfo { padding: 6px 11px 7px !important; }
+  .ptv-cinfo h2 { margin-bottom: 4px !important; }
+  .ptv-cinfo dl { padding: 0 9px; }
+  .ptv-cinfo dl > div { padding-top: 3px; padding-bottom: 3px; }
+}
+@media (min-width: 1280px) and (max-height: 660px) {
+  .ptv-cinfo { padding: 5px 10px 5px !important; }
+  .ptv-cinfo h2 { margin-bottom: 3px !important; }
+  .ptv-cinfo dl { padding: 0 8px; }
+  .ptv-cinfo dl > div { padding-top: 2px; padding-bottom: 2px; }
+}

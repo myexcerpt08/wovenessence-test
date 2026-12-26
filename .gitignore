@@ -1,0 +1,35 @@
+# Dependencies and environment
+/node_modules/
+/.env
+/.env.local
+/.env.backup.*
+/.next/
+/.next-dev/
+
+# MongoDB migration run state (may contain document ids and checkpoints)
+/scripts/migration/out/
+
+# Import reports
+/grc-import-report.json
+/supplier-import-report.json
+/agent-import-report.json
+
+# Backup files and archives
+/backups/
+*.rar
+*.zip
+
+# Generated barcode images
+/newbarcodeIImage/
+/newbarcodeIMage/
+/newbarcodes/
+/seeded_images_27-10-2026/
+
+# ERP backup archives
+/wovenessenceerp.rar
+/wovenessenceerp-without roles.rar
+/wovenessenceerp-shs.rar
+/wovenessenceerp-shs(final ,ui not intigrated).rar
+/wovenessenceerp-shs----.rar
+/wovenessenceV2.rar
+/wovenessenceV2----.rar
